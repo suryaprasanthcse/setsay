@@ -1,0 +1,5 @@
+tags:
+  # C-U2 screenshots (ORRERY_SPEC.md §10.2), compared on the Linux CI runner
+  # only. `flutter test --tags golden` runs them; member-checks excludes them
+  # and CI job member-goldens owns them.
+  golden: {}

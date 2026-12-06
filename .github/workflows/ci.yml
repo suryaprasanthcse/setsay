@@ -1,6 +1,8 @@
-# Workflow `ci` (MASTER_BLUEPRINT.md §10 G0, WP01).
+# Workflow `ci` (MASTER_BLUEPRINT.md §10 G0, WP01; WP02).
 # G0 check 2 needs `android-build` and `ios-build` green on the same commit.
 # Both builds embed the commit SHA, which the app's diagnostics screen shows.
+# `tokens-check` keeps the generated theme files in sync with tokens.json;
+# `member-goldens` runs the C-U2 goldens on Linux (ORRERY_SPEC.md §10.2).
 name: ci
 
 on:
@@ -8,6 +10,13 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      update_goldens:
+        description: >-
+          Generate golden candidates on Linux and upload them as an artifact
+          for review, instead of comparing (member-goldens)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -55,7 +64,111 @@ jobs:
             exit 1
           fi
       - run: flutter analyze
-      - run: flutter test --dart-define=GIT_SHA=${{ github.sha }}
+      # Goldens are owned by member-goldens (Linux baseline, ORRERY 10.2).
+      - run: flutter test --exclude-tags golden --dart-define=GIT_SHA=${{ github.sha }}
+
+  tokens-check:
+    name: tokens-check
+    # tokens.json is the single source of the Dart theme and the CSS
+    # variables (WP02); this fails if a generated file is out of date.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: packages/design_tokens
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: ${{ env.FLUTTER_VERSION_FILE }}
+          cache: true
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
+      - name: Generated files match tokens.json
+        run: dart run bin/generate.dart --check --root "$GITHUB_WORKSPACE"
+
+  member-goldens:
+    name: member-goldens
+    # C-U2 (ORRERY_SPEC.md §10.2): goldens are generated and compared only
+    # here, on ubuntu-latest, so fonts and rendering match.
+    #   verify     committed goldens exist: compare, 0 diffs to pass.
+    #   update     dispatched with update_goldens=true: regenerate and upload.
+    #   bootstrap  no committed goldens yet: generate and upload, and mark
+    #              the check [unmeasured] (missing-input) in the summary.
+    # Generated images are never committed by CI: the human lead downloads
+    # the artifact, reviews every image, and commits them in a pull request
+    # labelled `goldens`. Steps: apps/member/test/golden/README.md.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/member
+    env:
+      GOLDEN_DIR: test/golden/goldens
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version-file: ${{ env.FLUTTER_VERSION_FILE }}
+          cache: true
+      - run: flutter pub get
+      - name: Choose mode
+        id: mode
+        env:
+          UPDATE_GOLDENS: ${{ inputs.update_goldens }}
+        run: |
+          if [ "$UPDATE_GOLDENS" = "true" ]; then
+            mode=update
+          elif [ -z "$(find "$GOLDEN_DIR" -name '*.png' 2>/dev/null | head -n 1)" ]; then
+            mode=bootstrap
+          else
+            mode=verify
+          fi
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "member-goldens mode: $mode"
+      - name: Compare goldens
+        if: steps.mode.outputs.mode == 'verify'
+        run: flutter test --tags golden
+      - name: Generate goldens
+        if: steps.mode.outputs.mode != 'verify'
+        run: |
+          flutter test --tags golden --update-goldens
+          count=$(find "$GOLDEN_DIR" -name '*.png' | wc -l)
+          {
+            echo "### member-goldens: ${{ steps.mode.outputs.mode }}"
+            echo
+            echo "Generated $count golden images on $(uname -sr), Flutter $(flutter --version | head -n 1)."
+            echo "Download artifact \`member-goldens-${{ github.sha }}\`, review every image, then commit them."
+            echo
+            echo '```'
+            git status --porcelain --untracked-files=all -- "$GOLDEN_DIR" | sed 's/^/  /'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ steps.mode.outputs.mode }}" = "bootstrap" ]; then
+            msg="[unmeasured] C-U2 missing-input: no committed goldens to compare against. Candidates uploaded as member-goldens-${{ github.sha }}."
+            echo "::warning title=member-goldens::$msg"
+            echo "**$msg**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload generated goldens
+        if: steps.mode.outputs.mode != 'verify'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: member-goldens-${{ github.sha }}
+          path: apps/member/test/golden/goldens/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Upload golden diffs
+        if: failure() && steps.mode.outputs.mode == 'verify'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: member-golden-failures-${{ github.sha }}
+          path: apps/member/test/golden/failures/
+          retention-days: 14
+          if-no-files-found: ignore
 
   android-build:
     name: android-build

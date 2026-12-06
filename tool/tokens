@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Regenerates the member app's Dart theme and the coach desk's CSS variables
+# from packages/design_tokens/tokens.json (MASTER_BLUEPRINT.md WP02).
+#   tool/tokens           write the generated files
+#   tool/tokens --check   exit 1 if they are out of date (CI job tokens-check)
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root/packages/design_tokens"
+dart pub get >/dev/null
+exec dart run bin/generate.dart --root "$root" "$@"

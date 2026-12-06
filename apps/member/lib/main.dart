@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'src/build_info.dart';
+import 'src/design/design.dart';
 import 'src/diagnostics_screen.dart';
 
 void main() {
@@ -16,9 +17,8 @@ class SpotterApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Setsay',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
-      ),
+      theme: SpotterTheme.light(),
+      darkTheme: SpotterTheme.dark(),
       home: const HomeScreen(),
     );
   }
