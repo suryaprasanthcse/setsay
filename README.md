@@ -23,7 +23,7 @@ Nothing in this repository has been measured yet. Numbers in the documents are t
 
 ## Name
 
-SPOTTER is a placeholder. Play Store and trademark checks come before any public use. Alternative names are listed in the blueprint's open questions.
+The public name is **Setsay** ([D-003](docs/DECISIONS.md)), chosen after Play Store, USPTO, IP India and domain checks on 2026-12-06. SPOTTER remains the internal codename used in the documents and code.
 
 ## AI use
 

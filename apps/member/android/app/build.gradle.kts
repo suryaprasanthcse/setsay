@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.spotter.spotter_member"
+    namespace = "io.github.suryaprasanthcse.setsay"
     // Pinned: Google Play requires API 36 (MASTER_BLUEPRINT.md, Platform targets).
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
@@ -16,8 +16,8 @@ android {
     }
 
     defaultConfig {
-        // Placeholder until the name is settled (MASTER_BLUEPRINT.md Q1).
-        applicationId = "dev.spotter.spotter_member"
+        // Settled in docs/DECISIONS.md D-003 (MASTER_BLUEPRINT.md Q1).
+        applicationId = "io.github.suryaprasanthcse.setsay"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

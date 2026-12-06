@@ -46,3 +46,26 @@ One entry per decision, newest last. Each entry gives the date, what was decided
 **What it changes**
 
 - Nothing in the plan. D-001's evidence now includes a written confirmation, not only a chat.
+
+---
+
+## D-003 — Public name: Setsay
+
+- **Date:** 2026-12-06
+- **Decided by:** Surya Prasanth R
+- **Settles:** MASTER_BLUEPRINT.md §18 Q1
+
+**Evidence** (search results, valid for 2026-12-06 only; details in Q1)
+
+- Play Store (India): no app named Setsay.
+- USPTO: no live mark for SETSAY.
+- IP India public search, Wordmark, Contains: no entries for SETSAY in class 9 or class 42. Phonetic search and class 41 were not run.
+- Domains: `setsay.in` and `setsay.dev` unregistered; `.com` registered.
+- Callset was equally clear. Setsay was chosen because it says what the app does: you say a set and it is logged.
+
+**What it changes**
+
+- The public name is **Setsay**: the launcher label, the app bar and every public listing.
+- The Android application ID and the iOS bundle identifier become `io.github.suryaprasanthcse.setsay`, a namespace Surya controls. It can still change until the first Play upload; after that it is permanent.
+- **SPOTTER stays as the internal codename** in these documents, in package names (`spotter_member`, `spotter-coach`) and in code identifiers, so the specifications and gate reports keep their references.
+- Nothing is registered. Registering the mark or the domains is a separate decision.

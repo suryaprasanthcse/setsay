@@ -7,7 +7,7 @@ void main() {
   runApp(const SpotterApp());
 }
 
-/// G0 skeleton of the SPOTTER member app: a home screen and a diagnostics
+/// G0 skeleton of the Setsay member app (codename SPOTTER): a home screen and a diagnostics
 /// screen that shows the commit this build came from.
 class SpotterApp extends StatelessWidget {
   const SpotterApp({super.key});
@@ -15,7 +15,7 @@ class SpotterApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SPOTTER',
+      title: 'Setsay',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
       ),
@@ -31,7 +31,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SPOTTER'),
+        title: const Text('Setsay'),
         actions: [
           IconButton(
             key: const Key('open-diagnostics'),
