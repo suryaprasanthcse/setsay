@@ -29,3 +29,20 @@ One entry per decision, newest last. Each entry gives the date, what was decided
 - **Claude** stays gated on Q13.
 - **G10 inputs** (ORRERY_SPEC.md §14) are no longer limited to synthetic data because of Q14. Allowed: S-A, S-C (Surya's own speech, as text) and S-D, plus the synthetic member-weeks. Tester phrasings (S-B) and member data stay out unless the privacy notice covers sending them to the AI provider and a later entry adds them.
 - **Re-check:** before each release that switches an AI flag on, re-read the Services Agreement, the Acceptable Use Policy and the Service-Specific Terms, and record the date in that release's gate report.
+
+---
+
+## D-002 — Groq's answer to Q14 confirmed in writing by email
+
+- **Date:** 2026-12-06
+- **Decided by:** Surya Prasanth R
+- **Adds to:** D-001 (unchanged)
+
+**Evidence**
+
+- The same Groq Support agent's chat was sent to Surya's inbox as the email thread "Re: Account Question". In it, the agent states that the thread can be kept as written confirmation of the information provided `[support, 2026-12-06]`.
+- Surya keeps that email and its screenshots privately. They are not in this repository and must not be added.
+
+**What it changes**
+
+- Nothing in the plan. D-001's evidence now includes a written confirmation, not only a chat.
