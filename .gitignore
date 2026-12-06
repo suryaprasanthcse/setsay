@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------
+# SPOTTER .gitignore
+# Secrets, signing material and personal data must never be committed.
+# ---------------------------------------------------------------
+
+# --- Flutter / Dart -------------------------------------------------
+.dart_tool/
+build/
+.flutter-plugins*
+.packages
+.pub-cache/
+.pub/
+*.iml
+.idea/
+**/doc/api/
+# Golden-test failure images (regenerated on every failing run)
+**/failures/
+
+# --- Android build state and signing -------------------------------
+*.jks
+*.keystore
+key.properties
+local.properties
+**/android/.gradle/
+**/android/captures/
+**/android/app/debug/
+**/android/app/profile/
+**/android/app/release/
+
+# --- iOS build state (iOS is built in CI only) ----------------------
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Generated.xcconfig
+**/ios/Flutter/flutter_export_environment.sh
+**/ios/Flutter/ephemeral/
+*.xcuserstate
+xcuserdata/
+
+# --- Firebase / Google service configuration -----------------------
+google-services.json
+GoogleService-Info.plist
+.firebaserc.local
+
+# --- Next.js / Node -------------------------------------------------
+node_modules/
+.next/
+out/
+coverage/
+.turbo/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+blob-report/
+
+# --- Supabase local state -------------------------------------------
+supabase/.temp/
+supabase/.branches/
+
+# --- Environment files and secrets ----------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.p8
+*.mobileprovision
+# Sentry auth tokens (CLI config, Android Gradle plugin, Next.js build plugin)
+.sentryclirc
+sentry.properties
+.env.sentry-build-plugin
+
+# --- Personal data: never in the repo -------------------------------
+# Raw voice recordings and private tester data (see docs/ORRERY_SPEC.md)
+*.wav
+*.m4a
+*.aac
+*.ogg
+corpus/private/
+
+# --- OS / editor files ----------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+
+# --- Run artifacts --------------------------------------------------
+runs/
+artifacts/
+*.log
