@@ -21,7 +21,7 @@ abstract final class SpotterSpace {
 abstract final class SpotterRadius {
   static const double sm = 8;
   static const double md = 12;
-  static const double lg = 16;
+  static const double lg = 20;
   static const double xl = 28;
   static const double full = 999;
 }
@@ -34,15 +34,20 @@ abstract final class SpotterSize {
   static const double icon = 24;
   static const double iconLarge = 32;
   static const double iconHero = 48;
+  static const double iconTile = 64;
+  static const double metricTileMinWidth = 144;
   static const double borderThin = 1;
   static const double borderThick = 2;
   static const double focusRing = 3;
   static const double contentMaxWidth = 640;
+  static const double elevationFlat = 0;
 }
 
 /// Opacities for disabled content and state layers.
 abstract final class SpotterOpacity {
   static const double disabled = 0.38;
+  static const double disabledFill = 0.06;
+  static const double disabledLabel = 0.55;
   static const double hover = 0.08;
   static const double focus = 0.1;
   static const double pressed = 0.1;
@@ -50,7 +55,7 @@ abstract final class SpotterOpacity {
 
 /// Durations and easing curves.
 abstract final class SpotterMotion {
-  static const Duration short = Duration(milliseconds: 150);
+  static const Duration short = Duration(milliseconds: 160);
   static const Duration medium = Duration(milliseconds: 250);
   static const Duration long = Duration(milliseconds: 400);
   static const Cubic standard = Cubic(0.2, 0, 0, 1);
@@ -106,38 +111,38 @@ abstract final class SpotterType {
       leadingDistribution: TextLeadingDistribution.even,
     ),
     titleLarge: TextStyle(
-      fontSize: 22,
-      height: 28 / 22,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0,
+      fontSize: 24,
+      height: 30 / 24,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.35,
       leadingDistribution: TextLeadingDistribution.even,
     ),
     titleMedium: TextStyle(
       fontSize: 16,
-      height: 24 / 16,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.15,
+      height: 22 / 16,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0,
       leadingDistribution: TextLeadingDistribution.even,
     ),
     titleSmall: TextStyle(
-      fontSize: 14,
-      height: 20 / 14,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.1,
+      fontSize: 16,
+      height: 22 / 16,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0,
       leadingDistribution: TextLeadingDistribution.even,
     ),
     bodyLarge: TextStyle(
       fontSize: 16,
       height: 24 / 16,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0.5,
+      letterSpacing: 0,
       leadingDistribution: TextLeadingDistribution.even,
     ),
     bodyMedium: TextStyle(
       fontSize: 14,
-      height: 20 / 14,
+      height: 22 / 14,
       fontWeight: FontWeight.w400,
-      letterSpacing: 0.25,
+      letterSpacing: 0.1,
       leadingDistribution: TextLeadingDistribution.even,
     ),
     bodySmall: TextStyle(
@@ -148,17 +153,17 @@ abstract final class SpotterType {
       leadingDistribution: TextLeadingDistribution.even,
     ),
     labelLarge: TextStyle(
-      fontSize: 14,
-      height: 20 / 14,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.1,
+      fontSize: 16,
+      height: 20 / 16,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0,
       leadingDistribution: TextLeadingDistribution.even,
     ),
     labelMedium: TextStyle(
       fontSize: 12,
       height: 16 / 12,
-      fontWeight: FontWeight.w500,
-      letterSpacing: 0.5,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.25,
       leadingDistribution: TextLeadingDistribution.even,
     ),
     labelSmall: TextStyle(
@@ -180,8 +185,8 @@ abstract final class SpotterType {
   );
 
   static const TextStyle numericMedium = TextStyle(
-    fontSize: 28,
-    height: 36 / 28,
+    fontSize: 32,
+    height: 38 / 32,
     fontWeight: FontWeight.w700,
     letterSpacing: 0,
     leadingDistribution: TextLeadingDistribution.even,
@@ -193,78 +198,78 @@ abstract final class SpotterType {
 abstract final class SpotterColors {
   static const ColorScheme light = ColorScheme(
     brightness: Brightness.light,
-    primary: Color(0xFF006A60),
+    primary: Color(0xFF006253),
     onPrimary: Color(0xFFFFFFFF),
-    primaryContainer: Color(0xFF9EF2E4),
-    onPrimaryContainer: Color(0xFF00201C),
-    secondary: Color(0xFF4A635F),
+    primaryContainer: Color(0xFFCAF5E8),
+    onPrimaryContainer: Color(0xFF05392F),
+    secondary: Color(0xFF3F586D),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFCCE8E2),
-    onSecondaryContainer: Color(0xFF051F1C),
-    tertiary: Color(0xFF8B5000),
+    secondaryContainer: Color(0xFFDFEAF4),
+    onSecondaryContainer: Color(0xFF233E53),
+    tertiary: Color(0xFF614598),
     onTertiary: Color(0xFFFFFFFF),
-    tertiaryContainer: Color(0xFFFFDCBE),
-    onTertiaryContainer: Color(0xFF2D1600),
-    error: Color(0xFFBA1A1A),
+    tertiaryContainer: Color(0xFFEDE3FF),
+    onTertiaryContainer: Color(0xFF493175),
+    error: Color(0xFFA92E32),
     onError: Color(0xFFFFFFFF),
-    errorContainer: Color(0xFFFFDAD6),
-    onErrorContainer: Color(0xFF410002),
-    surface: Color(0xFFF5FBF8),
-    onSurface: Color(0xFF171D1C),
-    onSurfaceVariant: Color(0xFF3F4947),
-    surfaceDim: Color(0xFFD5DBD9),
-    surfaceBright: Color(0xFFF5FBF8),
+    errorContainer: Color(0xFFFFE5E1),
+    onErrorContainer: Color(0xFF782125),
+    surface: Color(0xFFF2F5F8),
+    onSurface: Color(0xFF111D29),
+    onSurfaceVariant: Color(0xFF43576B),
+    surfaceDim: Color(0xFFD7E0E9),
+    surfaceBright: Color(0xFFFAFCFE),
     surfaceContainerLowest: Color(0xFFFFFFFF),
-    surfaceContainerLow: Color(0xFFEFF5F2),
-    surfaceContainer: Color(0xFFE9EFEC),
-    surfaceContainerHigh: Color(0xFFE3EAE7),
-    surfaceContainerHighest: Color(0xFFDEE4E1),
-    outline: Color(0xFF6F7977),
-    outlineVariant: Color(0xFFBEC9C6),
+    surfaceContainerLow: Color(0xFFFCFDFF),
+    surfaceContainer: Color(0xFFEEF2F6),
+    surfaceContainerHigh: Color(0xFFE7EDF3),
+    surfaceContainerHighest: Color(0xFFDEE6EE),
+    outline: Color(0xFF6A7D90),
+    outlineVariant: Color(0xFFCDD8E3),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
-    inverseSurface: Color(0xFF2B3230),
-    onInverseSurface: Color(0xFFECF2EF),
-    inversePrimary: Color(0xFF82D5C8),
-    surfaceTint: Color(0xFF006A60),
+    inverseSurface: Color(0xFF243140),
+    onInverseSurface: Color(0xFFEFF4F8),
+    inversePrimary: Color(0xFF77E9C6),
+    surfaceTint: Color(0xFF006253),
   );
 
   static const ColorScheme dark = ColorScheme(
     brightness: Brightness.dark,
-    primary: Color(0xFF82D5C8),
-    onPrimary: Color(0xFF003731),
-    primaryContainer: Color(0xFF005048),
-    onPrimaryContainer: Color(0xFF9EF2E4),
-    secondary: Color(0xFFB1CCC6),
-    onSecondary: Color(0xFF1C3531),
-    secondaryContainer: Color(0xFF334B47),
-    onSecondaryContainer: Color(0xFFCCE8E2),
-    tertiary: Color(0xFFFFB870),
-    onTertiary: Color(0xFF4A2800),
-    tertiaryContainer: Color(0xFF693C00),
-    onTertiaryContainer: Color(0xFFFFDCBE),
-    error: Color(0xFFFFB4AB),
-    onError: Color(0xFF690005),
-    errorContainer: Color(0xFF93000A),
-    onErrorContainer: Color(0xFFFFDAD6),
-    surface: Color(0xFF0E1513),
-    onSurface: Color(0xFFDEE4E1),
-    onSurfaceVariant: Color(0xFFBEC9C6),
-    surfaceDim: Color(0xFF0E1513),
-    surfaceBright: Color(0xFF343B39),
-    surfaceContainerLowest: Color(0xFF090F0E),
-    surfaceContainerLow: Color(0xFF171D1C),
-    surfaceContainer: Color(0xFF1B2120),
-    surfaceContainerHigh: Color(0xFF252B2A),
-    surfaceContainerHighest: Color(0xFF303635),
-    outline: Color(0xFF899390),
-    outlineVariant: Color(0xFF3F4947),
+    primary: Color(0xFF77E9C6),
+    onPrimary: Color(0xFF0A2D26),
+    primaryContainer: Color(0xFF1C4940),
+    onPrimaryContainer: Color(0xFFB8F8E4),
+    secondary: Color(0xFFAFCBE4),
+    onSecondary: Color(0xFF213B50),
+    secondaryContainer: Color(0xFF253847),
+    onSecondaryContainer: Color(0xFFE0EEFA),
+    tertiary: Color(0xFFD4B9FF),
+    onTertiary: Color(0xFF362151),
+    tertiaryContainer: Color(0xFF493264),
+    onTertiaryContainer: Color(0xFFF2E5FF),
+    error: Color(0xFFFFA8A2),
+    onError: Color(0xFF521C23),
+    errorContainer: Color(0xFF54292E),
+    onErrorContainer: Color(0xFFFFE4E0),
+    surface: Color(0xFF10171F),
+    onSurface: Color(0xFFF0F5FA),
+    onSurfaceVariant: Color(0xFFB7C7D6),
+    surfaceDim: Color(0xFF10171F),
+    surfaceBright: Color(0xFF34414F),
+    surfaceContainerLowest: Color(0xFF0B1219),
+    surfaceContainerLow: Color(0xFF18222D),
+    surfaceContainer: Color(0xFF1D2935),
+    surfaceContainerHigh: Color(0xFF243240),
+    surfaceContainerHighest: Color(0xFF2B3948),
+    outline: Color(0xFF8399AE),
+    outlineVariant: Color(0xFF384B5E),
     shadow: Color(0xFF000000),
     scrim: Color(0xFF000000),
-    inverseSurface: Color(0xFFDEE4E1),
-    onInverseSurface: Color(0xFF2B3230),
-    inversePrimary: Color(0xFF006A60),
-    surfaceTint: Color(0xFF82D5C8),
+    inverseSurface: Color(0xFFE4EDF5),
+    onInverseSurface: Color(0xFF23303E),
+    inversePrimary: Color(0xFF006253),
+    surfaceTint: Color(0xFF77E9C6),
   );
 }
 
@@ -284,25 +289,25 @@ class SpotterStatusColors extends ThemeExtension<SpotterStatusColors> {
   });
 
   static const SpotterStatusColors light = SpotterStatusColors(
-    success: Color(0xFF1B6D2F),
+    success: Color(0xFF23643F),
     onSuccess: Color(0xFFFFFFFF),
-    successContainer: Color(0xFFA3F5A8),
-    onSuccessContainer: Color(0xFF002107),
-    warning: Color(0xFF785900),
+    successContainer: Color(0xFFE4F5E9),
+    onSuccessContainer: Color(0xFF204D33),
+    warning: Color(0xFF8A4308),
     onWarning: Color(0xFFFFFFFF),
-    warningContainer: Color(0xFFFFDF9E),
-    onWarningContainer: Color(0xFF261A00),
+    warningContainer: Color(0xFFFFF0DA),
+    onWarningContainer: Color(0xFF753507),
   );
 
   static const SpotterStatusColors dark = SpotterStatusColors(
-    success: Color(0xFF88D98E),
-    onSuccess: Color(0xFF00390F),
-    successContainer: Color(0xFF005320),
-    onSuccessContainer: Color(0xFFA3F5A8),
-    warning: Color(0xFFF0C048),
-    onWarning: Color(0xFF3F2E00),
-    warningContainer: Color(0xFF5B4300),
-    onWarningContainer: Color(0xFFFFDF9E),
+    success: Color(0xFF8BE1AA),
+    onSuccess: Color(0xFF173924),
+    successContainer: Color(0xFF193C2B),
+    onSuccessContainer: Color(0xFFDBF7E3),
+    warning: Color(0xFFFFBD75),
+    onWarning: Color(0xFF46250D),
+    warningContainer: Color(0xFF512E1D),
+    onWarningContainer: Color(0xFFFFF0DB),
   );
 
   final Color success;

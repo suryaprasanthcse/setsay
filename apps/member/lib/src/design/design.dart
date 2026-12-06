@@ -4,6 +4,7 @@ library;
 
 export 'components/spotter_button.dart';
 export 'components/spotter_card.dart';
+export 'components/spotter_confirm_card.dart';
 export 'components/spotter_count_stepper.dart';
 export 'components/spotter_empty_state.dart';
 export 'components/spotter_field.dart';

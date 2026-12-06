@@ -11,6 +11,21 @@ abstract final class SpotterTheme {
   static ThemeData dark() =>
       _build(SpotterColors.dark, SpotterStatusColors.dark);
 
+  static WidgetStateProperty<Color?> stateLayer(Color foreground) =>
+      WidgetStateProperty.resolveWith((states) {
+        if (states.contains(WidgetState.disabled)) return null;
+        if (states.contains(WidgetState.pressed)) {
+          return foreground.withValues(alpha: SpotterOpacity.pressed);
+        }
+        if (states.contains(WidgetState.focused)) {
+          return foreground.withValues(alpha: SpotterOpacity.focus);
+        }
+        if (states.contains(WidgetState.hovered)) {
+          return foreground.withValues(alpha: SpotterOpacity.hover);
+        }
+        return null;
+      });
+
   static ThemeData _build(ColorScheme scheme, SpotterStatusColors status) {
     final textTheme = SpotterType.textTheme.apply(
       fontFamily: SpotterType.fontFamily,
@@ -24,7 +39,10 @@ abstract final class SpotterTheme {
       SpotterSize.tapTarget,
       SpotterSize.buttonHeight,
     );
-    const buttonPadding = EdgeInsets.symmetric(horizontal: SpotterSpace.xl);
+    const buttonPadding = EdgeInsets.symmetric(
+      horizontal: SpotterSpace.lg,
+      vertical: SpotterSpace.sm,
+    );
 
     return ThemeData(
       colorScheme: scheme,
@@ -32,12 +50,15 @@ abstract final class SpotterTheme {
       textTheme: textTheme,
       scaffoldBackgroundColor: scheme.surface,
       materialTapTargetSize: MaterialTapTargetSize.padded,
+      splashFactory: NoSplash.splashFactory,
       focusColor: scheme.onSurface.withValues(alpha: SpotterOpacity.focus),
       hoverColor: scheme.onSurface.withValues(alpha: SpotterOpacity.hover),
       extensions: <ThemeExtension<dynamic>>[status],
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
+        surfaceTintColor: scheme.surface,
+        scrolledUnderElevation: SpotterSize.elevationFlat,
         titleTextStyle: textTheme.titleLarge,
         centerTitle: false,
       ),
@@ -48,6 +69,8 @@ abstract final class SpotterTheme {
           shape: controlShape,
           textStyle: textTheme.labelLarge,
           iconSize: SpotterSize.iconSmall,
+          animationDuration: Duration.zero,
+          enableFeedback: false,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -57,6 +80,8 @@ abstract final class SpotterTheme {
           shape: controlShape,
           textStyle: textTheme.labelLarge,
           iconSize: SpotterSize.iconSmall,
+          animationDuration: Duration.zero,
+          enableFeedback: false,
           side: BorderSide(
             color: scheme.outline,
             width: SpotterSize.borderThin,
@@ -70,12 +95,17 @@ abstract final class SpotterTheme {
           shape: controlShape,
           textStyle: textTheme.labelLarge,
           iconSize: SpotterSize.iconSmall,
+          animationDuration: Duration.zero,
+          enableFeedback: false,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           minimumSize: const Size.square(SpotterSize.tapTarget),
           iconSize: SpotterSize.icon,
+          shape: controlShape,
+          animationDuration: Duration.zero,
+          enableFeedback: false,
         ),
       ),
       iconTheme: IconThemeData(
@@ -84,10 +114,14 @@ abstract final class SpotterTheme {
       ),
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerLow,
-        elevation: 0,
+        elevation: SpotterSize.elevationFlat,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SpotterRadius.lg),
+          side: BorderSide(
+            color: scheme.outlineVariant,
+            width: SpotterSize.borderThin,
+          ),
         ),
       ),
       dividerTheme: DividerThemeData(

@@ -52,7 +52,7 @@ final List<Gallery> galleries = [
         icon: Icons.check,
         onPressed: null,
       ),
-      _gap,
+      const SpotterSectionHeader('Saved set'),
       const Wrap(
         spacing: SpotterSpace.sm,
         runSpacing: SpotterSpace.sm,
@@ -73,45 +73,7 @@ final List<Gallery> galleries = [
       ),
     ]),
   ),
-  Gallery(
-    'fields',
-    () => _screen('Confirm set', [
-      SpotterCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Builder(
-              builder: (context) => Text(
-                'Barbell back squat',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            const SpotterSectionHeader('Heard'),
-            const SpotterField(
-              label: 'Sets × reps',
-              value: '3 × 8',
-              onTap: _noop,
-            ),
-            const SpotterField(
-              label: 'Load',
-              value: '100',
-              unit: 'kg',
-              confidence: SpotterConfidence.low,
-              onTap: _noop,
-            ),
-            const SpotterField(
-              label: 'Effort',
-              value: 'RPE 8',
-              aiFilled: true,
-              onTap: _noop,
-            ),
-            const Divider(),
-            SpotterCountStepper(label: 'Sets', value: 3, onChanged: (_) {}),
-          ],
-        ),
-      ),
-    ]),
-  ),
+  Gallery('fields', () => _screen('Confirm set', [const _ConfirmSetExample()])),
   Gallery(
     'banners',
     () => _screen('Status', const [
@@ -123,8 +85,8 @@ final List<Gallery> galleries = [
       _gap,
       SpotterStatusBanner(
         status: SpotterStatus.warning,
-        title: 'Open Setsay to sync 3 sets',
-        message: 'They sync while the app is open.',
+        title: '3 sets waiting to sync',
+        message: 'Saved on your phone.',
         actionLabel: 'Sync now',
         onAction: _noop,
       ),
@@ -137,7 +99,7 @@ final List<Gallery> galleries = [
       SpotterStatusBanner(
         status: SpotterStatus.error,
         title: 'Update required',
-        message: 'This version can no longer sync.',
+        message: 'Sync is paused.',
         actionLabel: 'Update',
         onAction: _noop,
       ),
@@ -157,3 +119,83 @@ final List<Gallery> galleries = [
     ]),
   ),
 ];
+
+class _ConfirmSetExample extends StatefulWidget {
+  const _ConfirmSetExample();
+
+  @override
+  State<_ConfirmSetExample> createState() => _ConfirmSetExampleState();
+}
+
+class _ConfirmSetExampleState extends State<_ConfirmSetExample> {
+  var _sets = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    return SpotterConfirmCard(
+      exercise: 'Barbell back squat',
+      enableSaveHaptics: false,
+      onSave: () async => false,
+      onEdit: _noop,
+      onRerecord: _noop,
+      onDiscard: _noop,
+      fields: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final numberSize = SpotterType.numericMedium.fontSize!;
+              final scale =
+                  MediaQuery.textScalerOf(context).scale(numberSize) /
+                  numberSize;
+              final metricWidth = SpotterSize.metricTileMinWidth * scale;
+              final sideBySide =
+                  constraints.maxWidth >= metricWidth * 2 + SpotterSpace.sm;
+              final tileWidth = sideBySide
+                  ? (constraints.maxWidth - SpotterSpace.sm) / 2
+                  : constraints.maxWidth;
+              return Wrap(
+                spacing: SpotterSpace.sm,
+                runSpacing: SpotterSpace.sm,
+                children: [
+                  SizedBox(
+                    width: tileWidth,
+                    child: SpotterField(
+                      label: 'Sets × reps',
+                      value: '$_sets × 8',
+                      onTap: _noop,
+                    ),
+                  ),
+                  SizedBox(
+                    width: tileWidth,
+                    child: const SpotterField(
+                      label: 'Load',
+                      value: '100',
+                      unit: 'kg',
+                      confidence: SpotterConfidence.low,
+                      onTap: _noop,
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: SpotterSpace.sm),
+          const SpotterField(
+            label: 'Effort',
+            value: 'RPE 8',
+            aiFilled: true,
+            onTap: _noop,
+          ),
+          const SizedBox(height: SpotterSpace.md),
+          SpotterCountStepper(
+            label: 'Sets',
+            value: _sets,
+            min: 1,
+            onChanged: (value) => setState(() => _sets = value),
+          ),
+        ],
+      ),
+    );
+  }
+}

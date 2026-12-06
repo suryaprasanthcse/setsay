@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
+import '../tokens.g.dart';
+
 /// What a [SpotterButton] is for, which sets its emphasis.
 enum SpotterButtonVariant {
   /// The one main action on a screen, such as Save.
@@ -38,56 +41,75 @@ class SpotterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final text = Text(label);
-    final iconWidget = icon == null ? null : Icon(icon);
+    final (foreground, background, outline) = switch (variant) {
+      SpotterButtonVariant.primary => (scheme.onPrimary, scheme.primary, null),
+      SpotterButtonVariant.secondary => (
+        scheme.onSurface,
+        null,
+        scheme.outline,
+      ),
+      SpotterButtonVariant.destructive => (scheme.error, null, scheme.error),
+      SpotterButtonVariant.quiet => (scheme.primary, null, null),
+    };
+    final disabledFill = background == null
+        ? null
+        : Color.alphaBlend(
+            scheme.onSurface.withValues(alpha: SpotterOpacity.disabledFill),
+            scheme.surface,
+          );
+    final disabledLabel = Color.alphaBlend(
+      scheme.onSurface.withValues(alpha: SpotterOpacity.disabledLabel),
+      disabledFill ?? scheme.surface,
+    );
+    final style = ButtonStyle(
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.disabled) ? disabledLabel : foreground,
+      ),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.disabled) ? disabledFill : background,
+      ),
+      overlayColor: SpotterTheme.stateLayer(foreground),
+      side: WidgetStateProperty.resolveWith((states) {
+        final disabled = states.contains(WidgetState.disabled);
+        if (!disabled && states.contains(WidgetState.focused)) {
+          return BorderSide(color: foreground, width: SpotterSize.focusRing);
+        }
+        if (outline == null) return BorderSide.none;
+        return BorderSide(
+          color: disabled ? scheme.outlineVariant : outline,
+          width: SpotterSize.borderThin,
+        );
+      }),
+    );
+    final text = Text(label, textAlign: TextAlign.center);
+    final child = icon == null
+        ? text
+        : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon),
+              const SizedBox(width: SpotterSpace.sm),
+              Flexible(child: text),
+            ],
+          );
 
     final Widget button = switch (variant) {
-      SpotterButtonVariant.primary =>
-        iconWidget == null
-            ? FilledButton(onPressed: onPressed, child: text)
-            : FilledButton.icon(
-                onPressed: onPressed,
-                icon: iconWidget,
-                label: text,
-              ),
-      SpotterButtonVariant.secondary =>
-        iconWidget == null
-            ? FilledButton.tonal(onPressed: onPressed, child: text)
-            : FilledButton.tonalIcon(
-                onPressed: onPressed,
-                icon: iconWidget,
-                label: text,
-              ),
-      SpotterButtonVariant.destructive => _destructive(
-        scheme,
-        text,
-        iconWidget,
+      SpotterButtonVariant.primary => FilledButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
       ),
-      SpotterButtonVariant.quiet =>
-        iconWidget == null
-            ? TextButton(onPressed: onPressed, child: text)
-            : TextButton.icon(
-                onPressed: onPressed,
-                icon: iconWidget,
-                label: text,
-              ),
+      SpotterButtonVariant.secondary || SpotterButtonVariant.destructive =>
+        OutlinedButton(onPressed: onPressed, style: style, child: child),
+      SpotterButtonVariant.quiet => TextButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      ),
     };
 
     return expand ? SizedBox(width: double.infinity, child: button) : button;
-  }
-
-  Widget _destructive(ColorScheme scheme, Widget text, Widget? iconWidget) {
-    final style = FilledButton.styleFrom(
-      backgroundColor: scheme.error,
-      foregroundColor: scheme.onError,
-    );
-    return iconWidget == null
-        ? FilledButton(onPressed: onPressed, style: style, child: text)
-        : FilledButton.icon(
-            onPressed: onPressed,
-            style: style,
-            icon: iconWidget,
-            label: text,
-          );
   }
 }

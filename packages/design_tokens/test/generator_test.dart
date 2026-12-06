@@ -52,6 +52,20 @@ void main() {
         greaterThanOrEqualTo(tokens.size['tapTarget']!),
       );
     });
+
+    test('warning and error accents are legible on their banners', () {
+      final tokens = Tokens.parse(readTokens());
+      for (final theme in tokens.themes.entries) {
+        final colors = theme.value.all;
+        for (final status in ['warning', 'error']) {
+          expect(
+            contrastRatio(colors[status]!, colors['${status}Container']!),
+            greaterThanOrEqualTo(minNonTextContrast),
+            reason: '${theme.key} $status banner icon and border',
+          );
+        }
+      }
+    });
   });
 
   group('validation', () {
@@ -157,17 +171,17 @@ void main() {
       for (final role in requiredTypeRoles) {
         expect(dart, contains('$role: TextStyle('), reason: role);
       }
-      expect(dart, contains('primary: Color(0xFF006A60)'));
+      expect(dart, contains('primary: Color(0xFF006253)'));
       expect(dart, contains("FontFeature.enable('tnum')"));
     });
 
     test('CSS output carries both themes and the same values', () {
       final tokens = Tokens.parse(readTokens());
       final css = emitCss(tokens);
-      expect(css, contains('--color-primary: #006a60;'));
-      expect(css, contains('--color-on-primary-container: #00201c;'));
+      expect(css, contains('--color-primary: #006253;'));
+      expect(css, contains('--color-on-primary-container: #05392f;'));
       expect(css, contains('@media (prefers-color-scheme: dark)'));
-      expect(css, contains('--color-primary: #82d5c8;'));
+      expect(css, contains('--color-primary: #77e9c6;'));
       expect(css, contains('--space-lg: 16px;'));
       expect(css, contains('--type-body-large-size: 1rem;'));
       expect(

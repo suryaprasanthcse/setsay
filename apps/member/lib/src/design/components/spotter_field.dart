@@ -9,9 +9,9 @@ enum SpotterConfidence { high, low }
 /// One field of a logged set, such as load or reps, as the confirm card
 /// shows it (COMPILER_PIPELINE.md §10).
 ///
-/// A low-confidence value gets a dashed underline and an icon, never colour
-/// alone. An AI-filled value gets an [SpotterAiBadge]. Screen readers hear one
-/// sentence: label, value, unit, and either mark.
+/// A low-confidence value gets a dashed underline and a Check label with an
+/// icon. An AI-filled value gets an [SpotterAiBadge]. Screen readers hear the
+/// label, value, unit and any marks together.
 class SpotterField extends StatelessWidget {
   const SpotterField({
     super.key,
@@ -45,6 +45,7 @@ class SpotterField extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final warning = context.statusColors.warning;
+    final shape = BorderRadius.circular(SpotterRadius.md);
 
     final valueStyle = SpotterType.numericMedium.copyWith(
       color: scheme.onSurface,
@@ -55,7 +56,10 @@ class SpotterField extends StatelessWidget {
     );
 
     final content = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: SpotterSize.tapTarget),
+      constraints: const BoxConstraints(
+        minHeight: SpotterSize.tapTarget,
+        minWidth: SpotterSize.tapTarget,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: SpotterSpace.md,
@@ -64,17 +68,53 @@ class SpotterField extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
-              spacing: SpotterSpace.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: scheme.onSurfaceVariant,
+                Expanded(
+                  child: Wrap(
+                    spacing: SpotterSpace.xs,
+                    runSpacing: SpotterSpace.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        label,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (aiFilled) const SpotterAiBadge(),
+                      if (_low)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.help_outline,
+                              color: warning,
+                              size: SpotterSize.iconSmall,
+                            ),
+                            const SizedBox(width: SpotterSpace.xs),
+                            Flexible(
+                              child: Text(
+                                'Check',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: warning,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
                   ),
                 ),
-                if (aiFilled) const SpotterAiBadge(),
+                if (onTap != null) ...[
+                  const SizedBox(width: SpotterSpace.xs),
+                  Icon(
+                    Icons.edit_outlined,
+                    color: scheme.onSurfaceVariant,
+                    size: SpotterSize.iconSmall,
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: SpotterSpace.xxs),
@@ -87,20 +127,6 @@ class SpotterField extends StatelessWidget {
                       text: ' $unit',
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  if (_low)
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: SpotterSpace.sm,
-                        ),
-                        child: Icon(
-                          Icons.help_outline,
-                          color: warning,
-                          size: SpotterSize.icon,
-                        ),
                       ),
                     ),
                 ],
@@ -117,13 +143,19 @@ class SpotterField extends StatelessWidget {
       label: semanticsLabel,
       onTap: onTap,
       excludeSemantics: true,
-      child: onTap == null
-          ? content
-          : InkWell(
-              onTap: onTap,
-              borderRadius: BorderRadius.circular(SpotterRadius.md),
-              child: content,
-            ),
+      child: Material(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: shape,
+        child: onTap == null
+            ? content
+            : InkWell(
+                onTap: onTap,
+                enableFeedback: false,
+                borderRadius: shape,
+                overlayColor: SpotterTheme.stateLayer(scheme.onSurface),
+                child: content,
+              ),
+      ),
     );
   }
 }

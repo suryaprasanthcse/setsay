@@ -34,9 +34,10 @@ class SpotterStatusBanner extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final statusColors = context.statusColors;
-    final (background, foreground, icon, iconLabel) = switch (status) {
+    final (background, foreground, accent, icon, iconLabel) = switch (status) {
       SpotterStatus.info => (
         scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
         scheme.onSecondaryContainer,
         Icons.info_outline,
         'Information',
@@ -44,18 +45,21 @@ class SpotterStatusBanner extends StatelessWidget {
       SpotterStatus.success => (
         statusColors.successContainer,
         statusColors.onSuccessContainer,
+        statusColors.onSuccessContainer,
         Icons.check_circle_outline,
         'Done',
       ),
       SpotterStatus.warning => (
         statusColors.warningContainer,
         statusColors.onWarningContainer,
+        statusColors.warning,
         Icons.warning_amber_outlined,
         'Warning',
       ),
       SpotterStatus.error => (
         scheme.errorContainer,
         scheme.onErrorContainer,
+        scheme.error,
         Icons.error_outline,
         'Problem',
       ),
@@ -67,7 +71,8 @@ class SpotterStatusBanner extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(SpotterRadius.md),
+          border: Border.all(color: accent, width: SpotterSize.borderThin),
+          borderRadius: BorderRadius.circular(SpotterRadius.lg),
         ),
         child: Padding(
           padding: const EdgeInsets.all(SpotterSpace.md),
@@ -76,7 +81,7 @@ class SpotterStatusBanner extends StatelessWidget {
             children: [
               Icon(
                 icon,
-                color: foreground,
+                color: accent,
                 size: SpotterSize.icon,
                 semanticLabel: iconLabel,
               ),
@@ -100,17 +105,24 @@ class SpotterStatusBanner extends StatelessWidget {
                         ),
                       ),
                     ],
-                    if (actionLabel != null)
+                    if (actionLabel != null) ...[
+                      const SizedBox(height: SpotterSpace.xs),
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: TextButton(
                           onPressed: onAction,
-                          style: TextButton.styleFrom(
-                            foregroundColor: foreground,
+                          style: ButtonStyle(
+                            foregroundColor: WidgetStatePropertyAll(foreground),
+                            overlayColor: SpotterTheme.stateLayer(foreground),
+                            visualDensity: VisualDensity.standard,
+                            padding: const WidgetStatePropertyAll(
+                              EdgeInsets.symmetric(horizontal: SpotterSpace.sm),
+                            ),
                           ),
                           child: Text(actionLabel!),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tokens.g.dart';
 import 'spotter_button.dart';
+import 'spotter_card.dart';
 
 /// What a screen shows when it has nothing yet, with an optional way
 /// forward.
@@ -28,12 +29,25 @@ class SpotterEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.all(SpotterSpace.xl),
+    return SpotterCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: SpotterSize.iconHero, color: scheme.primary),
+          const SizedBox(height: SpotterSpace.sm),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: scheme.primaryContainer,
+              borderRadius: BorderRadius.circular(SpotterRadius.lg),
+            ),
+            child: SizedBox.square(
+              dimension: SpotterSize.iconTile,
+              child: Icon(
+                icon,
+                size: SpotterSize.iconLarge,
+                color: scheme.onPrimaryContainer,
+              ),
+            ),
+          ),
           const SizedBox(height: SpotterSpace.lg),
           Text(
             title,
@@ -44,7 +58,7 @@ class SpotterEmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
+            style: theme.textTheme.bodyLarge?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
           ),

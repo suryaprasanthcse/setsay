@@ -17,9 +17,17 @@ class SpotterCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: onTap == null
           ? Padding(padding: padded, child: child)
-          : InkWell(
-              onTap: onTap,
-              child: Padding(padding: padded, child: child),
+          : ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: SpotterSize.tapTarget,
+                minWidth: SpotterSize.tapTarget,
+              ),
+              child: InkWell(
+                onTap: onTap,
+                enableFeedback: false,
+                borderRadius: BorderRadius.circular(SpotterRadius.lg),
+                child: Padding(padding: padded, child: child),
+              ),
             ),
     );
   }
@@ -38,13 +46,13 @@ class SpotterSectionHeader extends StatelessWidget {
       header: true,
       child: Padding(
         padding: const EdgeInsets.only(
-          top: SpotterSpace.xl,
+          top: SpotterSpace.md,
           bottom: SpotterSpace.sm,
         ),
         child: Text(
           title,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: theme.colorScheme.primary,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ),
