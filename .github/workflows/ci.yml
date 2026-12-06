@@ -40,6 +40,20 @@ jobs:
       - run: flutter --version
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test
+      # Generated Drift code, the schema dump and the migration-test helpers
+      # are committed (WP03). Regenerate them and fail if anything changed, so
+      # a schema edit without a new dump or regeneration cannot merge.
+      - name: Generated files are current
+        run: |
+          dart run build_runner build
+          dart run drift_dev schema dump lib/src/database/app_database.dart drift_schemas
+          dart run drift_dev schema generate drift_schemas test/database/generated
+          dart format lib test
+          if [ -n "$(git status --porcelain -- .)" ]; then
+            git status --porcelain -- .
+            echo "Generated files are stale. Regenerate them and commit." >&2
+            exit 1
+          fi
       - run: flutter analyze
       - run: flutter test --dart-define=GIT_SHA=${{ github.sha }}
 

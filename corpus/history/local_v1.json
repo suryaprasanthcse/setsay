@@ -1,0 +1,253 @@
+{
+  "schema_version": 1,
+  "about": "Synthetic member history written at local (Drift) schema version 1, for C-M1 (ORRERY_SPEC.md 9.1). Values are raw column values: booleans are 0/1, times are integer UTC milliseconds. No real person's data.",
+  "tables": {
+    "local_set_versions": [
+      {
+        "op_id": "0a000000-0000-4000-8000-000000000001",
+        "entity_id": "e1000000-0000-4000-8000-000000000001",
+        "version_no": 1,
+        "base_op_id": null,
+        "member_id": "aa000000-0000-4000-8000-000000000001",
+        "exercise_id": "ee000000-0000-4000-8000-000000000001",
+        "performed_at": 1796630400000,
+        "set_index": 1,
+        "reps": 5,
+        "load_g": 100000,
+        "unit_entered": "kg",
+        "bodyweight": 0,
+        "added_load_g": null,
+        "rpe_tenths": 80,
+        "rir": null,
+        "each_side": 0,
+        "source": "voice",
+        "parser_version": "0.1.0",
+        "confidence": "{\"exercise\":\"high\",\"load\":\"high\",\"reps\":\"high\"}",
+        "is_tombstone": 0,
+        "server_seq": 1,
+        "received_at": 1796630460000,
+        "status": "synced",
+        "reject_reason": null
+      },
+      {
+        "op_id": "0a000000-0000-4000-8000-000000000002",
+        "entity_id": "e1000000-0000-4000-8000-000000000001",
+        "version_no": 2,
+        "base_op_id": "0a000000-0000-4000-8000-000000000001",
+        "member_id": "aa000000-0000-4000-8000-000000000001",
+        "exercise_id": "ee000000-0000-4000-8000-000000000001",
+        "performed_at": 1796630400000,
+        "set_index": 1,
+        "reps": 6,
+        "load_g": 102500,
+        "unit_entered": "lb",
+        "bodyweight": 0,
+        "added_load_g": null,
+        "rpe_tenths": 85,
+        "rir": null,
+        "each_side": 0,
+        "source": "manual",
+        "parser_version": "0.1.0",
+        "confidence": null,
+        "is_tombstone": 0,
+        "server_seq": 2,
+        "received_at": 1796630520000,
+        "status": "synced",
+        "reject_reason": null
+      },
+      {
+        "op_id": "0a000000-0000-4000-8000-000000000003",
+        "entity_id": "e1000000-0000-4000-8000-000000000001",
+        "version_no": 3,
+        "base_op_id": "0a000000-0000-4000-8000-000000000002",
+        "member_id": "aa000000-0000-4000-8000-000000000001",
+        "exercise_id": "ee000000-0000-4000-8000-000000000001",
+        "performed_at": 1796630400000,
+        "set_index": 1,
+        "reps": 6,
+        "load_g": 102500,
+        "unit_entered": "lb",
+        "bodyweight": 0,
+        "added_load_g": null,
+        "rpe_tenths": 85,
+        "rir": null,
+        "each_side": 0,
+        "source": "manual",
+        "parser_version": "0.1.0",
+        "confidence": null,
+        "is_tombstone": 1,
+        "server_seq": null,
+        "received_at": null,
+        "status": "committed",
+        "reject_reason": null
+      },
+      {
+        "op_id": "0a000000-0000-4000-8000-000000000004",
+        "entity_id": "e2000000-0000-4000-8000-000000000002",
+        "version_no": 1,
+        "base_op_id": null,
+        "member_id": "aa000000-0000-4000-8000-000000000001",
+        "exercise_id": "ee000000-0000-4000-8000-000000000002",
+        "performed_at": 1796634000000,
+        "set_index": 2,
+        "reps": 10,
+        "load_g": null,
+        "unit_entered": "kg",
+        "bodyweight": 1,
+        "added_load_g": 10000,
+        "rpe_tenths": null,
+        "rir": 2,
+        "each_side": 1,
+        "source": "voice+ai",
+        "parser_version": "0.1.0",
+        "confidence": "{\"exercise\":\"medium\",\"load\":\"low\",\"reps\":\"high\"}",
+        "is_tombstone": 0,
+        "server_seq": null,
+        "received_at": null,
+        "status": "saved",
+        "reject_reason": null
+      },
+      {
+        "op_id": "0a000000-0000-4000-8000-000000000005",
+        "entity_id": "e3000000-0000-4000-8000-000000000003",
+        "version_no": 1,
+        "base_op_id": null,
+        "member_id": "aa000000-0000-4000-8000-000000000001",
+        "exercise_id": "ee000000-0000-4000-8000-000000000001",
+        "performed_at": 1796637600000,
+        "set_index": 1,
+        "reps": 3,
+        "load_g": 90000,
+        "unit_entered": null,
+        "bodyweight": 0,
+        "added_load_g": null,
+        "rpe_tenths": null,
+        "rir": null,
+        "each_side": 0,
+        "source": "manual",
+        "parser_version": "0.1.0",
+        "confidence": null,
+        "is_tombstone": 0,
+        "server_seq": null,
+        "received_at": null,
+        "status": "rejected",
+        "reject_reason": "out-of-range"
+      }
+    ],
+    "outbox": [
+      {
+        "op_id": "0a000000-0000-4000-8000-000000000003",
+        "kind": "set.version",
+        "entity_id": "e1000000-0000-4000-8000-000000000001",
+        "version_no": 3,
+        "base_op_id": "0a000000-0000-4000-8000-000000000002",
+        "is_tombstone": 1,
+        "payload": "{\"entity_id\":\"e1000000-0000-4000-8000-000000000001\",\"is_tombstone\":true,\"op_id\":\"0a000000-0000-4000-8000-000000000003\",\"version_no\":3}",
+        "payload_sha256": "f5d9cdf0d991d173cf0c0bd9c1aafae17d55f4f8bf94831123faf03618930284",
+        "created_at_client": 1796630700000,
+        "eligible_at": 1796630705000,
+        "attempts": 2,
+        "last_attempt_at": 1796630900000,
+        "last_error": "timeout"
+      },
+      {
+        "op_id": "0a000000-0000-4000-8000-000000000004",
+        "kind": "set.version",
+        "entity_id": "e2000000-0000-4000-8000-000000000002",
+        "version_no": 1,
+        "base_op_id": null,
+        "is_tombstone": 0,
+        "payload": "{\"entity_id\":\"e2000000-0000-4000-8000-000000000002\",\"is_tombstone\":false,\"op_id\":\"0a000000-0000-4000-8000-000000000004\",\"version_no\":1}",
+        "payload_sha256": "85f1b071e086bfa47714b4b20ca0a6efcd6b8ea62d65c228132a57c940f63361",
+        "created_at_client": 1796634010000,
+        "eligible_at": 1796634015000,
+        "attempts": 0,
+        "last_attempt_at": null,
+        "last_error": null
+      }
+    ],
+    "sync_state": [
+      {
+        "id": 1,
+        "pull_cursor": 2,
+        "last_push_at": 1796630460000,
+        "last_pull_at": 1796630520000,
+        "schema_version": 1,
+        "upgrade_required_message": null
+      }
+    ],
+    "exercise_cache": [
+      {
+        "exercise_id": "ee000000-0000-4000-8000-000000000001",
+        "canonical_name": "Back squat",
+        "aliases": "[\"squat\",\"back squat\"]",
+        "equipment": "barbell",
+        "owner_id": null
+      },
+      {
+        "exercise_id": "ee000000-0000-4000-8000-000000000002",
+        "canonical_name": "Pull-up",
+        "aliases": "[\"pullup\",\"chin up\"]",
+        "equipment": "bodyweight",
+        "owner_id": null
+      },
+      {
+        "exercise_id": "ee000000-0000-4000-8000-000000000003",
+        "canonical_name": "Zercher carry",
+        "aliases": "[]",
+        "equipment": null,
+        "owner_id": "aa000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "inbox": [
+      {
+        "checkin_id": "cc000000-0000-4000-8000-000000000001",
+        "coach_id": "bb000000-0000-4000-8000-000000000001",
+        "week_start": "2026-11-30",
+        "body": "Synthetic check-in: squats moved well this week.",
+        "sent_at": 1796716800000,
+        "server_seq": 3
+      },
+      {
+        "checkin_id": "cc000000-0000-4000-8000-000000000002",
+        "coach_id": "bb000000-0000-4000-8000-000000000001",
+        "week_start": "2026-12-07",
+        "body": "Synthetic check-in: keep the same plan.",
+        "sent_at": 1797321600000,
+        "server_seq": 9
+      }
+    ],
+    "flag_cache": [
+      {
+        "kind": "flag",
+        "key": "ai_parse",
+        "enabled": 0,
+        "min_supported_build": null,
+        "latest_build": null,
+        "message": null,
+        "updated_at": 1796544000000,
+        "fetched_at": 1796630400000
+      },
+      {
+        "kind": "flag",
+        "key": "voice",
+        "enabled": 1,
+        "min_supported_build": null,
+        "latest_build": null,
+        "message": null,
+        "updated_at": null,
+        "fetched_at": 1796630400000
+      },
+      {
+        "kind": "policy",
+        "key": "android",
+        "enabled": null,
+        "min_supported_build": 1,
+        "latest_build": 3,
+        "message": "Synthetic policy message.",
+        "updated_at": 1796544000000,
+        "fetched_at": 1796630400000
+      }
+    ]
+  }
+}
