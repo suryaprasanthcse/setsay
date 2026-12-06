@@ -1,6 +1,6 @@
 # SPOTTER (working codename)
 
-**Status: planning.** There is no app code yet. This repository holds only the plan documents.
+**Status: G0 in progress.** The repository holds the plan documents and skeletons of the member app (`apps/member`) and the coach desk (`apps/coach`). No features exist yet.
 
 SPOTTER is a planned two-part product for strength training:
 
