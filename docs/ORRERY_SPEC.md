@@ -659,11 +659,11 @@ Playwright against a local Supabase stack seeded for the test:
 
 ## 14. AI evals (G10)
 
-Every live G10 run uses Groq's free plan by default, under a token cap per model, and records what it measured. **Inputs are synthetic only** until MASTER_BLUEPRINT.md Q14 is settled, and stay so afterwards unless a decision in `DECISIONS.md` changes it: corpus sources S-A and S-D (§5), the synthetic member-weeks, and nothing from testers (S-B) or from recorded speech (S-C). The runner refuses any item whose source isn't on that list. Claude models enter only through the same protocol after Q13 (MASTER_BLUEPRINT.md §18).
+Every live G10 run uses Groq's free plan by default, under a token cap per model, and records what it measured. **Allowed inputs:** corpus sources S-A, S-C (transcripts of Surya's own speech, text only) and S-D (§5), and the synthetic member-weeks. Tester phrasings (S-B) and any member data stay out of G10 unless the privacy notice covers sending them to the AI provider and a `DECISIONS.md` entry adds them to this list. The runner refuses any item whose source isn't on the list. Claude models enter only through the same protocol after Q13 (MASTER_BLUEPRINT.md §18).
 
 ### 14.1 C-AI1 — parse fallback
 
-- **Hard subset.** The corpus items from S-A and S-D, dev and test, on which the parser leaves a required field low, refuses with `ambiguous-scheme` or `unparsed-span`, or matches the exercise to `none`. Each item goes through the real `parse-utterance` path, merge included, once per candidate (adapter, model) pair.
+- **Hard subset.** The corpus items from the allowed sources (S-A, S-C and S-D), dev and test, on which the parser leaves a required field low, refuses with `ambiguous-scheme` or `unparsed-span`, or matches the exercise to `none`. Each item goes through the real `parse-utterance` path, merge included, once per candidate (adapter, model) pair.
 - **Metrics:**
   - schema-valid responses, after the caller's own re-validation;
   - fields recovered: of the fields the parser left missing or low, the share correct after the merge;

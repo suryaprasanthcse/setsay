@@ -378,7 +378,7 @@ The AI layer is provider-neutral: one interface (§11.10) with one adapter per p
 
 All of these must hold:
 
-- the flag `ai_parse_fallback` is on, which for a real member also needs the provider's terms confirmed (MASTER_BLUEPRINT.md AP12, Q14);
+- the flag `ai_parse_fallback` is on, which for a real member also needs every condition of MASTER_BLUEPRINT.md AP12: provider terms (met for Groq's free plan, Q14), a passing G10a, Zero Data Retention on, and Groq and the United States named in the privacy notice;
 - the member has opted in;
 - the phone is online;
 - the parse refused with `ambiguous-scheme` or `unparsed-span`, or the exercise matched `none`, or a required field is low (exercise; reps; sets; load, when one was spoken);
