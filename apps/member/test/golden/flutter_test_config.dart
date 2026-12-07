@@ -23,8 +23,20 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
 
 Future<void> _loadIcons() async {
   final dir = _materialFontsDir();
-  final file = File('${dir.path}/materialicons-regular.otf');
-  if (!file.existsSync()) {
+  // Match the name case-insensitively: the SDK ships
+  // MaterialIcons-Regular.otf, and Linux file names are case-sensitive.
+  final file = dir.existsSync()
+      ? dir
+            .listSync()
+            .whereType<File>()
+            .where(
+              (f) =>
+                  f.uri.pathSegments.last.toLowerCase() ==
+                  'materialicons-regular.otf',
+            )
+            .firstOrNull
+      : null;
+  if (file == null) {
     throw StateError(
       'MaterialIcons missing from ${dir.path}; goldens would '
       'render with the test font. Run `flutter precache` and retry.',
