@@ -4,45 +4,35 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Runs before every test in `test/golden/`. Loads Roboto and the Material
-/// icon font from the Flutter SDK, so goldens show real text and icons
-/// instead of the test font's boxes and the human lead can review them
-/// (MASTER_BLUEPRINT.md R14). The fonts come from the pinned SDK, so the
-/// Linux runner renders the same glyphs every run.
+/// Loads the bundled Voltage fonts and the pinned SDK's Material icons so
+/// the gallery goldens render the same font assets as the app.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
-  await _loadSdkFonts();
+  await Future.wait([
+    (FontLoader('Barlow')
+          ..addFont(rootBundle.load('assets/fonts/Barlow-Medium.ttf'))
+          ..addFont(rootBundle.load('assets/fonts/Barlow-SemiBold.ttf')))
+        .load(),
+    (FontLoader('Barlow Condensed')
+          ..addFont(rootBundle.load('assets/fonts/BarlowCondensed-Bold.ttf')))
+        .load(),
+    _loadIcons(),
+  ]);
   await testMain();
 }
 
-Future<void> _loadSdkFonts() async {
+Future<void> _loadIcons() async {
   final dir = _materialFontsDir();
-  final files = dir.listSync().whereType<File>().toList()
-    ..sort((a, b) => a.path.compareTo(b.path));
-
-  final roboto = FontLoader('Roboto');
-  final icons = FontLoader('MaterialIcons');
-  var robotoCount = 0;
-  var iconCount = 0;
-  for (final file in files) {
-    final name = file.uri.pathSegments.last.toLowerCase();
-    final bytes = Future.value(ByteData.sublistView(file.readAsBytesSync()));
-    if (RegExp(r'^roboto-[a-z]+\.ttf$').hasMatch(name)) {
-      roboto.addFont(bytes);
-      robotoCount++;
-    } else if (name == 'materialicons-regular.otf') {
-      icons.addFont(bytes);
-      iconCount++;
-    }
-  }
-  if (robotoCount == 0 || iconCount == 0) {
+  final file = File('${dir.path}/materialicons-regular.otf');
+  if (!file.existsSync()) {
     throw StateError(
-      'Roboto or MaterialIcons missing from ${dir.path}; goldens would '
+      'MaterialIcons missing from ${dir.path}; goldens would '
       'render with the test font. Run `flutter precache` and retry.',
     );
   }
-  await roboto.load();
-  await icons.load();
+  await (FontLoader('MaterialIcons')
+        ..addFont(Future.value(ByteData.sublistView(file.readAsBytesSync()))))
+      .load();
 }
 
 /// `<flutter root>/bin/cache/artifacts/material_fonts`, found from

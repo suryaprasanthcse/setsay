@@ -44,11 +44,16 @@ class SpotterField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final warning = context.statusColors.warning;
+    final status = context.statusColors;
+    final warning = status.warning;
+    final foreground = _low ? status.onWarningContainer : scheme.onSurface;
+    final supporting = _low
+        ? status.onWarningContainer
+        : scheme.onSurfaceVariant;
     final shape = BorderRadius.circular(SpotterRadius.md);
 
     final valueStyle = SpotterType.numericMedium.copyWith(
-      color: scheme.onSurface,
+      color: foreground,
       decoration: _low ? TextDecoration.underline : null,
       decorationStyle: _low ? TextDecorationStyle.dashed : null,
       decorationColor: _low ? warning : null,
@@ -80,29 +85,42 @@ class SpotterField extends StatelessWidget {
                       Text(
                         label,
                         style: theme.textTheme.labelMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
+                          color: supporting,
                         ),
                       ),
                       if (aiFilled) const SpotterAiBadge(),
                       if (_low)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.help_outline,
-                              color: warning,
-                              size: SpotterSize.iconSmall,
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: warning),
+                            borderRadius: BorderRadius.circular(
+                              SpotterRadius.full,
                             ),
-                            const SizedBox(width: SpotterSpace.xs),
-                            Flexible(
-                              child: Text(
-                                'Check',
-                                style: theme.textTheme.labelMedium?.copyWith(
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SpotterSpace.sm,
+                              vertical: SpotterSpace.xxs,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.help_outline,
                                   color: warning,
+                                  size: SpotterSize.iconSmall,
                                 ),
-                              ),
+                                const SizedBox(width: SpotterSpace.xs),
+                                Flexible(
+                                  child: Text(
+                                    'Check',
+                                    style: theme.textTheme.labelMedium
+                                        ?.copyWith(color: supporting),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         ),
                     ],
                   ),
@@ -111,7 +129,7 @@ class SpotterField extends StatelessWidget {
                   const SizedBox(width: SpotterSpace.xs),
                   Icon(
                     Icons.edit_outlined,
-                    color: scheme.onSurfaceVariant,
+                    color: supporting,
                     size: SpotterSize.iconSmall,
                   ),
                 ],
@@ -126,7 +144,7 @@ class SpotterField extends StatelessWidget {
                     TextSpan(
                       text: ' $unit',
                       style: theme.textTheme.titleMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                        color: supporting,
                       ),
                     ),
                 ],
@@ -144,15 +162,21 @@ class SpotterField extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: Material(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: shape,
+        color: _low ? status.warningContainer : scheme.surfaceContainerHighest,
+        shape: RoundedRectangleBorder(
+          borderRadius: shape,
+          side: BorderSide(
+            color: _low ? warning : scheme.outline,
+            width: SpotterSize.borderThin,
+          ),
+        ),
         child: onTap == null
             ? content
             : InkWell(
                 onTap: onTap,
                 enableFeedback: false,
                 borderRadius: shape,
-                overlayColor: SpotterTheme.stateLayer(scheme.onSurface),
+                overlayColor: SpotterTheme.stateLayer(foreground),
                 child: content,
               ),
       ),

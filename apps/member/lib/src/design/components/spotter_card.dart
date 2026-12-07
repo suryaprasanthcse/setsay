@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme.dart';
 import '../tokens.g.dart';
 
 /// A surface that groups related content, such as one logged set. Pass
@@ -26,6 +27,9 @@ class SpotterCard extends StatelessWidget {
                 onTap: onTap,
                 enableFeedback: false,
                 borderRadius: BorderRadius.circular(SpotterRadius.lg),
+                overlayColor: SpotterTheme.stateLayer(
+                  Theme.of(context).colorScheme.onSurface,
+                ),
                 child: Padding(padding: padded, child: child),
               ),
             ),

@@ -55,6 +55,9 @@ String emitDart(Tokens tokens) {
     ..writeln(
       "  static const String fontFamily = '${tokens.fontFamilies.first}';",
     )
+    ..writeln(
+      "  static const String displayFontFamily = '${tokens.displayFontFamilies.first}';",
+    )
     ..writeln()
     ..writeln('  static const TextTheme textTheme = TextTheme(');
   tokens.typeScale.forEach((k, s) => b.writeln('    $k: ${_textStyle(s)},'));
@@ -144,6 +147,7 @@ String _color(String hex) => 'Color(0xFF${hex.substring(1).toUpperCase()})';
 
 String _textStyle(TypeStyle s) {
   final parts = [
+    'fontFamily: ${s.family == 'display' ? 'displayFontFamily' : 'fontFamily'}',
     'fontSize: ${fmt(s.size)}',
     'height: ${fmt(s.lineHeight)} / ${fmt(s.size)}',
     'fontWeight: FontWeight.w${s.weight}',

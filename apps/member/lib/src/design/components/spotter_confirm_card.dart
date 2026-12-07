@@ -6,6 +6,31 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens.g.dart';
 import 'spotter_button.dart';
 import 'spotter_card.dart';
+import 'spotter_status_banner.dart';
+
+/// Compares the draft load with the bounds for its entry unit and the
+/// previous load for the same exercise (COMPILER_PIPELINE.md §6.3).
+/// Callers pass the canonical gram values and the applicable upper bound.
+class SpotterLoadReview {
+  const SpotterLoadReview({
+    required this.grams,
+    required this.maximumGrams,
+    this.previousGrams,
+  }) : assert(maximumGrams >= 0);
+
+  final int grams;
+  final int maximumGrams;
+  final int? previousGrams;
+
+  bool get requiresEdit => grams < 0 || grams > maximumGrams;
+
+  bool get isUnusual {
+    final previous = previousGrams;
+    return previous != null &&
+        previous > 0 &&
+        (grams * 2 < previous || grams > previous * 2);
+  }
+}
 
 /// Shows a candidate set and keeps Save separate from the editing actions.
 class SpotterConfirmCard extends StatefulWidget {
@@ -17,11 +42,13 @@ class SpotterConfirmCard extends StatefulWidget {
     required this.onEdit,
     required this.onRerecord,
     required this.onDiscard,
+    this.loadReview,
     this.enableSaveHaptics = true,
   });
 
   final String exercise;
   final Widget fields;
+  final SpotterLoadReview? loadReview;
 
   /// Returns true after the local save succeeds. The caller presents any error.
   final Future<bool> Function() onSave;
@@ -64,7 +91,7 @@ class _SpotterConfirmCardState extends State<SpotterConfirmCard>
   }
 
   Future<void> _save() async {
-    if (_saving) return;
+    if (_saving || widget.loadReview?.requiresEdit == true) return;
     final enableHaptics = widget.enableSaveHaptics;
     setState(() => _saving = true);
     try {
@@ -79,6 +106,13 @@ class _SpotterConfirmCardState extends State<SpotterConfirmCard>
 
   @override
   Widget build(BuildContext context) {
+    final blocked = widget.loadReview?.requiresEdit == true;
+    final unusual = widget.loadReview?.isUnusual == true;
+    final saveLabel = _saving
+        ? 'Saving set…'
+        : blocked
+        ? 'Fix load to save'
+        : 'Save set';
     return FadeTransition(
       opacity: _fade,
       alwaysIncludeSemantics: true,
@@ -90,7 +124,7 @@ class _SpotterConfirmCardState extends State<SpotterConfirmCard>
               header: true,
               child: Text(
                 widget.exercise,
-                style: Theme.of(context).textTheme.titleLarge,
+                style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
             const SizedBox(height: SpotterSpace.md),
@@ -98,11 +132,19 @@ class _SpotterConfirmCardState extends State<SpotterConfirmCard>
               excluding: _saving,
               child: IgnorePointer(ignoring: _saving, child: widget.fields),
             ),
+            if (blocked || unusual) ...[
+              const SizedBox(height: SpotterSpace.sm),
+              SpotterStatusBanner(
+                status: SpotterStatus.warning,
+                title: blocked ? 'Load out of range' : 'Unusual load',
+                message: blocked ? 'Edit the load to continue.' : 'This differs from your last load. Check it before saving.',
+              ),
+            ],
             const SizedBox(height: SpotterSpace.lg),
             SpotterButton(
-              label: _saving ? 'Saving set…' : 'Save set',
-              icon: Icons.check,
-              onPressed: _saving ? null : _save,
+              label: saveLabel,
+              icon: blocked ? null : Icons.check,
+              onPressed: _saving || blocked ? null : _save,
             ),
             const SizedBox(height: SpotterSpace.sm),
             Wrap(
@@ -111,7 +153,9 @@ class _SpotterConfirmCardState extends State<SpotterConfirmCard>
               children: [
                 SpotterButton(
                   label: 'Edit',
-                  variant: SpotterButtonVariant.quiet,
+                  variant: blocked
+                      ? SpotterButtonVariant.primary
+                      : SpotterButtonVariant.quiet,
                   expand: false,
                   onPressed: _saving ? null : widget.onEdit,
                 ),

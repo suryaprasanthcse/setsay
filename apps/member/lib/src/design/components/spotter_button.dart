@@ -42,10 +42,14 @@ class SpotterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (foreground, background, outline) = switch (variant) {
-      SpotterButtonVariant.primary => (scheme.onPrimary, scheme.primary, null),
+      SpotterButtonVariant.primary => (
+        scheme.onPrimaryContainer,
+        scheme.primaryContainer,
+        scheme.brightness == Brightness.light ? scheme.primary : null,
+      ),
       SpotterButtonVariant.secondary => (
         scheme.onSurface,
-        null,
+        scheme.surfaceContainerHigh,
         scheme.outline,
       ),
       SpotterButtonVariant.destructive => (scheme.error, null, scheme.error),
@@ -76,11 +80,12 @@ class SpotterButton extends StatelessWidget {
         if (!disabled && states.contains(WidgetState.focused)) {
           return BorderSide(color: foreground, width: SpotterSize.focusRing);
         }
-        if (outline == null) return BorderSide.none;
-        return BorderSide(
-          color: disabled ? scheme.outlineVariant : outline,
-          width: SpotterSize.borderThin,
-        );
+        final border = disabled && (outline != null || background != null)
+            ? scheme.outline
+            : outline;
+        return border == null
+            ? BorderSide.none
+            : BorderSide(color: border, width: SpotterSize.borderThin);
       }),
     );
     final text = Text(label, textAlign: TextAlign.center);

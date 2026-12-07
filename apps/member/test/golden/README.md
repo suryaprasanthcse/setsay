@@ -7,8 +7,8 @@ and dark, at text scales 1.0 and 2.0, at 360 × 800 and 412 × 915 dp
 Goldens are generated and compared **only on the Linux CI runner**. On
 Windows and macOS the tests are skipped. Never commit images made elsewhere.
 
-`flutter_test_config.dart` loads Roboto and the Material icon font from the
-pinned Flutter SDK, so the images show real text for review.
+`flutter_test_config.dart` loads the bundled Barlow and Barlow Condensed
+fonts and the Material icon font from the pinned Flutter SDK.
 
 ## CI job `member-goldens`
 

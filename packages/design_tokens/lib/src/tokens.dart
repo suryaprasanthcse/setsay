@@ -129,6 +129,7 @@ class TypeStyle {
     required this.weight,
     required this.tracking,
     required this.features,
+    this.family = 'sans',
   });
 
   final num size;
@@ -136,6 +137,7 @@ class TypeStyle {
   final int weight;
   final num tracking;
   final List<String> features;
+  final String family;
 }
 
 /// A cubic Bézier easing curve.
@@ -169,6 +171,7 @@ class Tokens {
     required this.version,
     required this.themes,
     required this.fontFamilies,
+    required this.displayFontFamilies,
     required this.typeScale,
     required this.typeCustom,
     required this.space,
@@ -187,6 +190,7 @@ class Tokens {
 
   /// The sans-serif stack; the member app uses the first entry.
   final List<String> fontFamilies;
+  final List<String> displayFontFamilies;
   final Map<String, TypeStyle> typeScale;
   final Map<String, TypeStyle> typeCustom;
   final Map<String, num> space;
@@ -244,13 +248,8 @@ class Tokens {
 
     final font = reader.object(root, 'font');
     final family = reader.object(font, 'family', path: 'font.family');
-    final sans = family['sans'];
-    final fontFamilies = <String>[];
-    if (sans is List && sans.isNotEmpty && sans.every((f) => f is String)) {
-      fontFamilies.addAll(sans.cast<String>());
-    } else {
-      problems.add('font.family.sans: must be a non-empty list of strings');
-    }
+    final fontFamilies = reader.fontStack(family, 'sans');
+    final displayFontFamilies = reader.fontStack(family, 'display');
 
     final type = reader.object(root, 'type');
     final typeScale = reader.typeStyles(
@@ -304,6 +303,7 @@ class Tokens {
       version: version,
       themes: themes,
       fontFamilies: fontFamilies,
+      displayFontFamilies: displayFontFamilies,
       typeScale: typeScale,
       typeCustom: typeCustom,
       space: reader.lengths(reader.object(root, 'space'), 'space'),
@@ -407,6 +407,17 @@ class _Reader {
     return 0;
   }
 
+  List<String> fontStack(Map<String, Object?> section, String key) {
+    final value = section[key];
+    if (value is List &&
+        value.isNotEmpty &&
+        value.every((item) => item is String && item.trim().isNotEmpty)) {
+      return value.cast<String>();
+    }
+    problems.add('font.family.$key: must be a non-empty list of strings');
+    return const [];
+  }
+
   void checkIdentifier(String key, String path) {
     if (!_identifier.hasMatch(key)) {
       problems.add('$path: names must be lowerCamelCase ASCII');
@@ -483,6 +494,7 @@ class _Reader {
       final weight = v['weight'];
       final tracking = v['tracking'];
       final features = v['features'] ?? const <Object?>[];
+      final family = v.containsKey('family') ? v['family'] : 'sans';
       var ok = true;
       if (size is! num || size <= 0) {
         problems.add('$p.size: must be a positive number');
@@ -508,6 +520,10 @@ class _Reader {
         problems.add('$p.features: must be a list of 4-letter OpenType tags');
         ok = false;
       }
+      if (family != 'sans' && family != 'display') {
+        problems.add('$p.family: must be sans or display');
+        ok = false;
+      }
       for (final key in v.keys) {
         if (!const [
           'size',
@@ -515,6 +531,7 @@ class _Reader {
           'weight',
           'tracking',
           'features',
+          'family',
         ].contains(key)) {
           problems.add('$p.$key: unknown field');
           ok = false;
@@ -527,6 +544,7 @@ class _Reader {
           weight: weight as int,
           tracking: tracking as num,
           features: (features as List).cast<String>(),
+          family: family as String,
         );
       }
     });

@@ -28,7 +28,6 @@ abstract final class SpotterTheme {
 
   static ThemeData _build(ColorScheme scheme, SpotterStatusColors status) {
     final textTheme = SpotterType.textTheme.apply(
-      fontFamily: SpotterType.fontFamily,
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,
     );
@@ -59,11 +58,16 @@ abstract final class SpotterTheme {
         foregroundColor: scheme.onSurface,
         surfaceTintColor: scheme.surface,
         scrolledUnderElevation: SpotterSize.elevationFlat,
-        titleTextStyle: textTheme.titleLarge,
+        titleTextStyle: textTheme.headlineSmall,
         centerTitle: false,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          backgroundColor: scheme.primaryContainer,
+          foregroundColor: scheme.onPrimaryContainer,
+          side: scheme.brightness == Brightness.light
+              ? BorderSide(color: scheme.primary, width: SpotterSize.borderThin)
+              : BorderSide.none,
           minimumSize: buttonMinimumSize,
           padding: buttonPadding,
           shape: controlShape,
@@ -113,13 +117,13 @@ abstract final class SpotterTheme {
         size: SpotterSize.icon,
       ),
       cardTheme: CardThemeData(
-        color: scheme.surfaceContainerLow,
+        color: scheme.surfaceContainerHigh,
         elevation: SpotterSize.elevationFlat,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(SpotterRadius.lg),
           side: BorderSide(
-            color: scheme.outlineVariant,
+            color: scheme.outline,
             width: SpotterSize.borderThin,
           ),
         ),

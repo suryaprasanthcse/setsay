@@ -25,12 +25,16 @@ String emitCss(Tokens tokens) {
     ..writeln(':root {')
     ..writeln('  color-scheme: light dark;')
     ..writeln()
-    ..writeln('  --font-family-sans: ${_fontStack(tokens.fontFamilies)};');
+    ..writeln('  --font-family-sans: ${_fontStack(tokens.fontFamilies)};')
+    ..writeln(
+      '  --font-family-display: ${_fontStack(tokens.displayFontFamilies)};',
+    );
 
   void typeStyles(Map<String, TypeStyle> styles) {
     styles.forEach((k, s) {
       final p = '--type-${kebab(k)}';
       b
+        ..writeln('  $p-family: var(--font-family-${s.family});')
         ..writeln('  $p-size: ${_rem(s.size)};')
         ..writeln('  $p-line-height: ${_rem(s.lineHeight)};')
         ..writeln('  $p-weight: ${s.weight};')

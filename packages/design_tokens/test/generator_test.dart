@@ -66,6 +66,17 @@ void main() {
         }
       }
     });
+
+    test('the light fill outline separates lime from light surfaces', () {
+      final colors = Tokens.parse(readTokens()).themes['light']!.all;
+      for (final surface in [...surfaceRoles, 'primaryContainer']) {
+        expect(
+          contrastRatio(colors['primary']!, colors[surface]!),
+          greaterThanOrEqualTo(minNonTextContrast),
+          reason: 'light fill outline against $surface',
+        );
+      }
+    });
   });
 
   group('validation', () {
@@ -101,7 +112,7 @@ void main() {
 
     test('rejects text below 4.5:1 and names the pair', () {
       final source = editTokens(
-        (j) => j['color']['light']['scheme']['onPrimary'] = '#55A59B',
+        (j) => j['color']['light']['scheme']['onPrimary'] = '#3D5400',
       );
       expect(
         () => Tokens.parse(source),
@@ -116,6 +127,16 @@ void main() {
       expect(
         () => Tokens.parse(source),
         throwsTokenError('type.scale.bodyLarge.weight'),
+      );
+    });
+
+    test('rejects an unknown typography family', () {
+      final source = editTokens(
+        (j) => j['type']['scale']['displayLarge']['family'] = 'unknown',
+      );
+      expect(
+        () => Tokens.parse(source),
+        throwsTokenError('type.scale.displayLarge.family'),
       );
     });
 
@@ -171,22 +192,30 @@ void main() {
       for (final role in requiredTypeRoles) {
         expect(dart, contains('$role: TextStyle('), reason: role);
       }
-      expect(dart, contains('primary: Color(0xFF006253)'));
+      expect(dart, contains('primary: Color(0xFF3D5400)'));
+      expect(dart, contains('primaryContainer: Color(0xFFDBFC45)'));
+      expect(dart, contains("fontFamily = 'Barlow';"));
+      expect(dart, contains("displayFontFamily = 'Barlow Condensed';"));
       expect(dart, contains("FontFeature.enable('tnum')"));
     });
 
     test('CSS output carries both themes and the same values', () {
       final tokens = Tokens.parse(readTokens());
       final css = emitCss(tokens);
-      expect(css, contains('--color-primary: #006253;'));
-      expect(css, contains('--color-on-primary-container: #05392f;'));
+      expect(css, contains('--color-primary: #3d5400;'));
+      expect(css, contains('--color-primary-container: #dbfc45;'));
+      expect(css, contains('--color-on-primary-container: #171c0b;'));
       expect(css, contains('@media (prefers-color-scheme: dark)'));
-      expect(css, contains('--color-primary: #77e9c6;'));
+      expect(css, contains('--color-primary: #d9e5b5;'));
       expect(css, contains('--space-lg: 16px;'));
       expect(css, contains('--type-body-large-size: 1rem;'));
       expect(
         css,
-        contains('--motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);'),
+        contains('--motion-easing-standard: cubic-bezier(0.2, 0, 0.2, 1);'),
+      );
+      expect(
+        css,
+        contains('--type-numeric-hero-family: var(--font-family-display);'),
       );
       expect(css, contains('"Segoe UI"'));
     });

@@ -48,6 +48,14 @@ void main() {
         SpotterType.textTheme.bodyLarge?.fontSize,
       );
       expect(theme.textTheme.bodyLarge?.fontFamily, SpotterType.fontFamily);
+      expect(
+        theme.textTheme.displayLarge?.fontFamily,
+        SpotterType.displayFontFamily,
+      );
+      expect(
+        SpotterType.numericMedium.fontFamily,
+        SpotterType.displayFontFamily,
+      );
     });
 
     testWidgets('dark mode uses the dark tokens', (tester) async {
@@ -166,7 +174,7 @@ void main() {
         );
         expect(
           _contrastRatio(label(disabled), fill(disabled)),
-          greaterThanOrEqualTo(3.5),
+          greaterThanOrEqualTo(4.5),
         );
         expect(
           disabledButton.style!.overlayColor!.resolve({
@@ -201,6 +209,87 @@ void main() {
   });
 
   group('SpotterConfirmCard', () {
+    testWidgets('explains a blocked save and re-enables it after editing', (
+      tester,
+    ) async {
+      var attempts = 0;
+      var grams = 1120000;
+      await pumpScreen(
+        tester,
+        _host(
+          StatefulBuilder(
+            builder: (context, setState) => SpotterConfirmCard(
+              exercise: 'Bench press',
+              fields: SpotterField(
+                label: 'Load',
+                value: '${grams ~/ 1000}',
+                unit: 'kg',
+              ),
+              loadReview: SpotterLoadReview(
+                grams: grams,
+                maximumGrams: 500000,
+                previousGrams: 80000,
+              ),
+              onSave: () async {
+                attempts++;
+                return true;
+              },
+              onEdit: () => setState(() => grams = 80000),
+              onRerecord: () {},
+              onDiscard: () {},
+              enableSaveHaptics: false,
+            ),
+          ),
+        ),
+        _small,
+      );
+      expect(find.text('Load out of range'), findsOneWidget);
+      final blockedSave = find.ancestor(
+        of: find.text('Fix load to save'),
+        matching: find.byType(FilledButton),
+      );
+      expect(tester.widget<FilledButton>(blockedSave).enabled, isFalse);
+      await tester.tap(blockedSave, warnIfMissed: false);
+      expect(attempts, 0);
+
+      await tester.tap(find.text('Edit'));
+      await tester.pump();
+      expect(find.text('Load out of range'), findsNothing);
+      await tester.tap(find.text('Save set'));
+      await tester.pump();
+      expect(attempts, 1);
+    });
+
+    testWidgets('flags unusual in-range loads without blocking review', (
+      tester,
+    ) async {
+      await pumpScreen(
+        tester,
+        _host(
+          SpotterConfirmCard(
+            exercise: 'Bench press',
+            fields: const SpotterField(label: 'Load', value: '15', unit: 'kg'),
+            loadReview: const SpotterLoadReview(
+              grams: 15000,
+              maximumGrams: 500000,
+              previousGrams: 80000,
+            ),
+            onSave: () async => true,
+            onEdit: () {},
+            onRerecord: () {},
+            onDiscard: () {},
+            enableSaveHaptics: false,
+          ),
+        ),
+        _small,
+      );
+      expect(find.text('Unusual load'), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).enabled,
+        isTrue,
+      );
+    });
+
     testWidgets('waits for a local save and allows retry after failure', (
       tester,
     ) async {
@@ -285,6 +374,59 @@ void main() {
       );
       expect(fade.opacity.value, 1);
     });
+  });
+
+  group('Voltage workout components', () {
+    testWidgets('the keypad edits the selected tile at 2x', (tester) async {
+      final gallery = galleries.singleWhere(
+        (gallery) => gallery.name == 'manual_entry',
+      );
+      await pumpScreen(tester, gallery.build(), _largeText);
+      await tester.tap(find.text('Reps'));
+      await tester.pump();
+      final tiles = tester.widgetList<SpotterValueTile>(
+        find.byType(SpotterValueTile),
+      );
+      expect(tiles.singleWhere((tile) => tile.selected).label, 'Reps');
+      await tester.tap(
+        find.descendant(
+          of: find.byType(SpotterNumericKeypad),
+          matching: find.text('5'),
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widgetList<SpotterValueTile>(find.byType(SpotterValueTile))
+            .singleWhere((tile) => tile.selected)
+            .value,
+        '5',
+      );
+    });
+
+    for (final brightness in Brightness.values) {
+      testWidgets('Today keeps recent sets visible in ${brightness.name}', (
+        tester,
+      ) async {
+        final gallery = galleries.singleWhere(
+          (gallery) => gallery.name == 'today',
+        );
+        await pumpScreen(
+          tester,
+          gallery.build(),
+          ScreenConfig(brightness, _small.textScale, _small.size),
+        );
+        expect(
+          tester.getBottomLeft(find.text('Recent sets')).dy,
+          lessThan(800),
+        );
+        final hero = find.byType(SpotterTodayHero);
+        expect(tester.widget<SpotterTodayHero>(hero).setCount, 3);
+        await tester.tap(find.byType(SpotterRepeatLastSet));
+        await tester.pump();
+        expect(tester.widget<SpotterTodayHero>(hero).setCount, 4);
+      });
+    }
   });
 
   group('SpotterField', () {

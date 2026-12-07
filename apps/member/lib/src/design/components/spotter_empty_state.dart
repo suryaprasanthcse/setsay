@@ -36,7 +36,7 @@ class SpotterEmptyState extends StatelessWidget {
           const SizedBox(height: SpotterSpace.sm),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: scheme.primaryContainer,
+              color: scheme.secondaryContainer,
               borderRadius: BorderRadius.circular(SpotterRadius.lg),
             ),
             child: SizedBox.square(
@@ -44,7 +44,7 @@ class SpotterEmptyState extends StatelessWidget {
               child: Icon(
                 icon,
                 size: SpotterSize.iconLarge,
-                color: scheme.onPrimaryContainer,
+                color: scheme.onSecondaryContainer,
               ),
             ),
           ),
@@ -52,7 +52,7 @@ class SpotterEmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: theme.textTheme.titleLarge,
+            style: theme.textTheme.headlineMedium,
           ),
           const SizedBox(height: SpotterSpace.sm),
           Text(

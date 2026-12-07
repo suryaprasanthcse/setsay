@@ -34,12 +34,11 @@ class SpotterCountStepper extends StatelessWidget {
     void increase() => onChanged(value + 1);
     final valueStyle = SpotterType.numericMedium.copyWith(
       color: scheme.onSurface,
-      fontFamily: SpotterType.fontFamily,
     );
     final controlStyle =
         IconButton.styleFrom(
           foregroundColor: scheme.onSurface,
-          backgroundColor: scheme.surfaceContainerLowest,
+          backgroundColor: scheme.surfaceContainerHighest,
           disabledForegroundColor: scheme.onSurfaceVariant,
           disabledBackgroundColor: scheme.surfaceContainerHighest,
         ).copyWith(

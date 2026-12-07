@@ -1,5 +1,26 @@
 /* Colours, type and spacing come from tokens.css, generated from
    packages/design_tokens/tokens.json. Don't hard-code them here. */
+@font-face {
+  font-family: Barlow;
+  src: url("/fonts/Barlow-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Barlow;
+  src: url("/fonts/Barlow-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/fonts/BarlowCondensed-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   --background: var(--color-surface);
   --foreground: var(--color-on-surface);
@@ -22,6 +43,7 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-family-sans);
+  font-weight: var(--type-body-large-weight);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

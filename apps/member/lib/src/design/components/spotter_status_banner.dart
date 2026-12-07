@@ -75,7 +75,7 @@ class SpotterStatusBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(SpotterRadius.lg),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(SpotterSpace.md),
+          padding: const EdgeInsets.all(SpotterSpace.lg),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
