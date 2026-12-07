@@ -1,6 +1,6 @@
 # SPOTTER — Master Blueprint
 
-*Voice-first strength logging that a person confirms, an offline-first sync engine, and a coach desk where every AI draft is approved before it is sent*
+*Manual-first strength logging ([D-004](DECISIONS.md#d-004--manual-first-logging)), an offline-first sync engine, and a coach desk where every AI draft is approved before it is sent*
 
 | Field | Value |
 |---|---|
@@ -40,14 +40,14 @@
 
 SPOTTER has two surfaces, one backend and one rule.
 
-1. The **member app** (Flutter, Android first) turns a spoken set — "bench, three sets of eight at eighty kilo" — into a typed set-log entry. Speech is recognised on the phone when the phone supports it. A deterministic Dart parser turns the transcript into an entry with a confidence level per field, and the member confirms it on a card. Logging, history and the outbox all work without a network (COMPILER_PIPELINE.md §3–10).
+1. The **member app** (Flutter, Android first) logs sets with a large numeric keypad. Voice is an optional shortcut when the phone supports on-device recognition. A deterministic Dart parser turns the transcript into a candidate with a confidence level per field, and the member always reviews it on a confirm card before saving. The card flags out-of-range loads and shows "Fix load to save" until the load is edited into range ([D-004](DECISIONS.md#d-004--manual-first-logging)). Logging, history and the outbox all work without a network (COMPILER_PIPELINE.md §3–10).
 2. The **sync engine** moves committed entries to Supabase through an outbox with idempotency keys and two versioned database functions, `sync_push_v1` and `sync_pull_v1`. Data is append-only: an edit is a new version and a delete is a tombstone (COMPILER_PIPELINE.md §13).
 3. The **coach desk** (Next.js) shows a coach's clients live and holds a review queue of weekly check-in drafts. A template or an AI model writes the draft; the coach edits, approves and sends it; every step is an audit event (COMPILER_PIPELINE.md §14).
 4. The **Orrery** decides whether a release ships: a labelled parser corpus with an accuracy gate, property tests, a sync chaos tester with four invariants, access-rule tests, migration and old-release checks, UI and accessibility checks, a device checklist, and AI evals under a token cap on a free plan (ORRERY_SPEC.md).
 
 **The rule: AI only drafts.** Nothing an AI produces counts until a person confirms it (the member, on the card) or approves it (the coach, in the review queue) (§8).
 
-Entry lifecycle:
+Entry lifecycle (manual entry starts at Saved, [D-004](DECISIONS.md#d-004--manual-first-logging)):
 
 | State | Meaning | Where it counts |
 |---|---|---|
@@ -98,7 +98,7 @@ SPOTTER is also evidence for the roles in §17. It must show, with reports rathe
 **In scope (v1)**
 
 - Member app on Android, solo-first: fully usable with no coach. Linking to a coach by invite code is optional.
-- Voice capture with on-device recognition when the phone offers it; manual entry always available.
+- Manual entry with a large numeric keypad. Optional on-device voice capture when the phone offers it, with a confirm card before saving ([D-004](DECISIONS.md#d-004--manual-first-logging)).
 - Strength sets: exercise, sets, reps, load in kg or lb, bodyweight with optional added load, RPE or RIR, and an each-side flag (COMPILER_PIPELINE.md §4–8).
 - Offline-first local store, outbox sync, version gate.
 - Coach desk: client list, live timeline, SVG charts each backed by an accessible table, review queue, audit history, public changelog, public account-deletion page.
@@ -123,7 +123,7 @@ SPOTTER is also evidence for the roles in §17. It must show, with reports rathe
 
 | User | Goal | Surface | Can do | Never sees |
 |---|---|---|---|---|
-| Member | Log sets fast, see progress, get coach feedback | Member app | Log, edit and delete own sets; export; delete account; link to one coach; read sent check-ins | Drafts; other members' data; coach notes |
+| Member | Log sets fast, see progress, get coach feedback | Member app | Log with the keypad or use the optional voice shortcut and confirm its result ([D-004](DECISIONS.md#d-004--manual-first-logging)); edit and delete own sets; export; delete account; link to one coach; read sent check-ins | Drafts; other members' data; coach notes |
 | Coach | See what clients did; send weekly check-ins with less effort | Coach desk | Read linked clients' sets; review, edit, approve, send or reject drafts; keep private notes; read audit history | Unlinked members; members' email addresses |
 | Demo coach | Show the coach workflow when no real coach has joined | Coach desk, seeded account | Everything a coach can do, over synthetic members only | Any real member |
 | Play reviewer | Review the app for Google Play | Member app, reviewer account | Everything a member can do, over synthetic data | Real data |
@@ -164,7 +164,7 @@ Disk budget on C:, all `[unmeasured]` until G0:
 
 | ID | Component | Responsibility | Runs in | Specification |
 |---|---|---|---|---|
-| C1 | Member app | Capture, confirm card, history, settings, consent, export, deletion, diagnostics | Android (Flutter) | §4; COMPILER_PIPELINE.md §3, §10 |
+| C1 | Member app | Keypad logging, optional voice capture and confirm card ([D-004](DECISIONS.md#d-004--manual-first-logging)), history, settings, consent, export, deletion, diagnostics | Android (Flutter) | §4; COMPILER_PIPELINE.md §3, §10 |
 | C2 | `spotter_parser` | Normalise, lex, parse, lower, type, resolve exercises, refuse; pure Dart with no Flutter dependency | Member app; Orrery | COMPILER_PIPELINE.md §4–9, §12 |
 | C3 | Local store | Drift (SQLite): local versions, outbox, sync state, caches | Member app | §7.3 |
 | C4 | `spotter_sync` | Outbox, push and pull client, conflict rule, version gate, backoff; pure Dart with an injected transport | Member app; Orrery | COMPILER_PIPELINE.md §13 |
@@ -188,12 +188,14 @@ Disk budget on C:, all `[unmeasured]` until G0:
 
 ### 6.3 Diagram
 
+Both logging paths share the local Save step ([D-004](DECISIONS.md#d-004--manual-first-logging)).
+
 ```text
  MEMBER APP (Flutter, Android)                                COACH DESK (Next.js)
  +--------------------------------------------------+        +------------------------------+
- | hold mic -> on-device speech -> transcript        |        | clients | timeline (live)    |
- |  -> spotter_parser: normalise, lex, parse, type   |        | review queue: draft -> edit  |
- |  -> confirm card (low-confidence fields marked)   |        |   -> approve -> send         |
+ | Main path: exercise -> keypad -> Save            |        | clients | timeline (live)    |
+ | Optional voice: on-device speech -> parser       |        | review queue: draft -> edit  |
+ |  -> confirm card (check flagged values) -> Save  |        |   -> approve -> send         |
  |       | required field low, online, opted in      |        | audit history | changelog    |
  |       +----> parse-utterance (Edge Function) -----+---+    +--------------+---------------+
  |  Save -> one Drift transaction: version + outbox  |   |                   | Realtime
@@ -216,7 +218,7 @@ Disk budget on C:, all `[unmeasured]` until G0:
 
 ### 6.4 Data flows
 
-**F1 — log offline.** Hold to talk → transcript → parser → card → Save. One Drift transaction writes the local version and its outbox operation; the operation becomes eligible to send when the 5-second undo window ends (COMPILER_PIPELINE.md §13.1). No network is involved.
+**F1 — log offline.** Pick an exercise → enter sets, reps and load on the keypad → Save. The optional voice shortcut goes through on-device recognition → parser → confirm card → Save. An out-of-range load holds Save until edited into range ([D-004](DECISIONS.md#d-004--manual-first-logging)). One Drift transaction writes the local version and its outbox operation; the operation becomes eligible to send when the 5-second undo window ends (COMPILER_PIPELINE.md §13.1). No network is involved.
 
 **F2 — sync.** When the app is in the foreground and online, `spotter_sync` sends eligible operations in batches to `sync_push_v1`, then pulls with `sync_pull_v1` from its cursor until `has_more` is false (COMPILER_PIPELINE.md §13.3–13.4).
 
@@ -232,8 +234,8 @@ Disk budget on C:, all `[unmeasured]` until G0:
 
 | Condition | Member app | Server or coach desk |
 |---|---|---|
-| On-device recognizer unavailable, or microphone permission denied | Manual entry card; a banner explains why | — |
-| Recognizer returns nothing | "Didn't catch that"; retry or type | — |
+| On-device recognizer unavailable, or microphone permission denied | The keypad remains available. A banner explains why the voice shortcut is unavailable ([D-004](DECISIONS.md#d-004--manual-first-logging)) | — |
+| Recognizer returns nothing | "Didn't catch that"; retry voice or use the keypad ([D-004](DECISIONS.md#d-004--manual-first-logging)) | — |
 | Parser refusal | Card shows the refusal message and pre-fills what it could | — |
 | AI fallback off, over a cap, rate-limited, timed out or refused | Card shows the parser's result only, with "AI unavailable" | `ai_calls` row; one Sentry warning a day when a daily limit or cap is reached |
 | Offline | Operations queue; the sync pill shows "N queued" | — |
@@ -383,7 +385,7 @@ Which obligation applies from which date is open question Q5.
 | Email address | Supabase Auth | Sign-in | No one; coaches see display names only | Account deletion |
 | Display name, unit, timezone | `profiles` | Display, unit conversion, weekly boundaries | Linked coach (display name, timezone) | Account deletion |
 | Set logs | `set_versions`; the phone | Core function | Linked coach | Account deletion |
-| Voice audio | Never stored by SPOTTER | Recognition on the phone | Only with online recognition switched on: the platform's recognition service `[unmeasured]` (Q7) | Not kept |
+| Voice audio | Never stored by SPOTTER | Recognition on the phone | Stays on the phone in v0.1.0. Online recognition waits for S1b (Q7, [D-004](DECISIONS.md#d-004--manual-first-logging)) | Not kept |
 | Transcripts | Phone memory while the card is open | Parsing | The configured AI provider (Groq by default; Anthropic only if Q13 is approved), only when the member opted in to AI parsing and the fallback runs | Discarded when the card closes; only a hash is kept in `ai_calls` |
 | Check-ins and coach notes | `checkin_drafts`, `checkins_delivered`, `coach_notes` | Coaching | The configured AI provider receives the week's facts and the coach's goals text when AI drafts are on | Account deletion |
 | Crash reports | Sentry | Reliability | Sentry | Sentry's retention `[unmeasured]` |
@@ -445,7 +447,7 @@ Spikes run before the work that depends on them, S1 and S4 first. Each writes `r
 
 | Spike | Unknown | Method | Exit criterion | Time box | Fallback |
 |---|---|---|---|---|---|
-| S1 | Does offline speech recognition work on the Mi 11X? | In a throwaway branch, listen through speech_to_text with `onDevice: true` [`[docs]`](https://pub.dev/documentation/speech_to_text/latest/speech_to_text/SpeechListenOptions-class.html) after checking Android's `isOnDeviceRecognitionAvailable`; creating an on-device recognizer fails when that check is false [`[docs]`](https://developer.android.com/reference/android/speech/SpeechRecognizer). Install the English offline pack; the plugin's README points to Settings › Voice › Languages › Offline speech recognition [`[docs]`](https://pub.dev/packages/speech_to_text), and the MIUI 14 path is probe P-02. In airplane mode, speak 30 corpus phrases twice each, once in a quiet room and once over recorded gym noise. Keep transcripts as text only. Probes P-01 to P-08 | On-device recognition is available offline, and at least 80 % of phrases come back with every number correct `[unmeasured: threshold]`. The transcripts seed corpus source S-C | 3 h | (a) An opt-in setting for online recognition, explained in the privacy notice; (b) manual-first entry with a large numeric keypad; (c) `contextualPhrases` to bias recognition, if P-07 shows it helps |
+| S1 | Does offline speech recognition work on the Mi 11X? | In a throwaway branch, listen through speech_to_text with `onDevice: true` [`[docs]`](https://pub.dev/documentation/speech_to_text/latest/speech_to_text/SpeechListenOptions-class.html) after checking Android's `isOnDeviceRecognitionAvailable`; creating an on-device recognizer fails when that check is false [`[docs]`](https://developer.android.com/reference/android/speech/SpeechRecognizer). Install the English offline pack; the plugin's README points to Settings › Voice › Languages › Offline speech recognition [`[docs]`](https://pub.dev/packages/speech_to_text), and the MIUI 14 path is probe P-02. In airplane mode, speak 30 corpus phrases twice each, once in a quiet room and once over recorded gym noise. Keep transcripts as text only. Probes P-01 to P-08 | On-device recognition is available offline, and at least 80 % of phrases come back with every number correct `[unmeasured: threshold]`. The transcripts seed corpus source S-C. **Result: failed.** See [S1.md](../reports/spikes/S1.md#7-results). Fallback (b) chosen by [D-004](DECISIONS.md#d-004--manual-first-logging) | 3 h | (a) An opt-in setting for online recognition, explained in the privacy notice; (b) manual-first entry with a large numeric keypad; (c) `contextualPhrases` to bias recognition, if P-07 shows it helps |
 | S2 | What do MIUI's background limits do to sync? | Release build with the outbox. Queue operations offline, put the app in the background and restore the network. Repeat with battery saver on, with autostart off, after swiping the app from recents, and after a reboot. Record whether any flush happens in the background. Probes P-09, P-10 | A behaviour matrix, and confirmation that foreground-only flushing still satisfies I1, which requires sync only once the app is next opened | 2 h | A banner, "Open SPOTTER to sync N sets", and in-app guidance for MIUI battery settings |
 | S3 | Targeting API 36 when the only phone runs Android 13 | Run the skeleton, targeting API 36, on the Mi 11X and on CI emulators at API 33 and 36. Check edge-to-edge insets: apps targeting API 36 can't opt out [`[docs]`](https://developer.android.com/about/versions/16/behavior-changes-16). Check predictive back: on Android 16 devices it is on by default for those apps and `onBackPressed` is no longer called [`[docs]`](https://developer.android.com/about/versions/16/behavior-changes-16). Check the notification permission: a runtime permission since Android 13, with notifications off by default for new installs [`[docs]`](https://developer.android.com/develop/ui/views/notifications/notification-permission). Probes P-18 to P-21 | Screenshots at both API levels with no control under a system bar; back from the confirm card asks before discarding; the rest timer copes with a denied permission | 2 h | Inset fixes; back handling moved to the predictive-back APIs |
 | S4 | How the Supabase Free plan behaves | Create `spotter-dev`. Check: definer and invoker functions with RLS (P-11); Realtime filtering of INSERT and UPDATE [`[docs]`](https://supabase.com/docs/guides/realtime/postgres-changes) and what other subscribers see on DELETE (P-14); advisory-lock ordering (P-13); Cron, which runs on pg_cron and can call Edge Functions [`[docs]`](https://supabase.com/docs/guides/cron), on the Free plan (P-15); password sign-in for the reviewer only (P-16); pausing after low activity over 7 days [`[docs]`](https://supabase.com/docs/guides/platform/free-project-pausing) and the restore steps (P-22); request headers inside SQL (P-24); the disk cost of Docker on the Windows machine | A decision table for each item and a restore runbook | 3 h | Polling instead of Realtime; a GitHub Actions schedule instead of Cron; the hosted `spotter-dev` instead of local Docker |
@@ -472,9 +474,9 @@ No session both builds and verifies the same work package.
 | WP01 | Monorepo; Flutter skeleton targeting API 36; workflow `ci` with `android-build` and `ios-build`; diagnostics screen showing the commit SHA | — | §6, §15 | G0 |
 | WP02 | Design tokens: one `tokens.json` generating the Dart theme and the CSS variables; base components | WP01 | §15 | Golden baseline |
 | WP03 | Local store: Drift schema v1, repositories, schema export for migration tests | WP01 | §7.3 | C-M1 baseline |
-| WP04 | `spotter_parser`: normaliser, lexer, grammar, lowering, typing, exercise resolution, refusals | S1 | COMPILER_PIPELINE.md §4–9, §12 | G1, G2 |
+| WP04 | `spotter_parser`: normaliser, lexer, grammar, lowering, typing, exercise resolution, refusals. Handle the recognizer confusions in S1 §7.3 ([D-004](DECISIONS.md#d-004--manual-first-logging)) | S1 | COMPILER_PIPELINE.md §4–9, §12 | G1, G2 |
 | WP05 | Orrery parser checks: corpus tooling, `parser-eval`, `parser-props`; corpus v1 | WP04 | ORRERY_SPEC.md §5–6 | G1 and G2 runs |
-| WP06 | Voice capture and confirm card; a fake recognizer for tests | WP02, WP04, S1, S3 | COMPILER_PIPELINE.md §3, §10 | C-U1, C-U3 |
+| WP06 | Keypad logging and an optional voice shortcut with the S1 capture fixes, separate counts for capture failures and misrecognitions, and a confirm-card load check. Fake recognizer for tests ([D-004](DECISIONS.md#d-004--manual-first-logging)) | WP02, S1, S3; WP04 for the voice shortcut | COMPILER_PIPELINE.md §3, §10 | C-U1, C-U3 |
 | WP07 | Supabase schema, RLS, `sync_push_v1`, `sync_pull_v1`, policy matrix and pgTAP | S4 | §7.2, §9.1; COMPILER_PIPELINE.md §13 | G4 |
 | WP08 | `spotter_sync`: outbox, push and pull, conflict rule, version gate, backoff | WP03, WP07 | COMPILER_PIPELINE.md §13 | C-S1 smoke |
 | WP09 | Sync chaos tester: memory and Postgres modes, reference model, minimiser | WP08 | ORRERY_SPEC.md §7 | G3 |
@@ -525,9 +527,9 @@ Likelihoods are estimates `[unmeasured]`.
 | Id | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
 | R1 | Toolchain trouble on Windows (Gradle, NDK, plugins) | Medium | High | G0 before any feature; WP01 first |
-| R2 | On-device recognition is missing or weak on the Mi 11X | Medium | High | S1 first; fallbacks (a)–(c); manual entry always works |
+| R2 | On-device recognition may be unavailable or return wrong numbers | Medium | High | S1 failed on number accuracy on the Mi 11X. Keypad first, with the confirm card checking loads on the optional voice path ([D-004](DECISIONS.md#d-004--manual-first-logging)) |
 | R3 | MIUI stops background work, so data waits on the phone | High | Medium | Sync in the foreground and on opening; S2; I1 defined as sync on the next open |
-| R4 | The parser misses Indian-English phrasing | Medium | High | Corpus tags and a per-tag threshold in G1; refusing instead of guessing |
+| R4 | The parser misses Indian-English phrasing | Medium | High | Keypad logging bypasses the parser ([D-004](DECISIONS.md#d-004--manual-first-logging)). Corpus tags and a per-tag threshold in G1; refusing instead of guessing |
 | R5 | A sync bug loses or duplicates sets | Medium | High | Append-only model; G3 chaos; the old-release job; personal review of every sync diff |
 | R6 | An RLS mistake exposes data | Medium | High | Policy matrix, catalog checks, physically separate drafts, the Realtime check (G4) |
 | R7 | The Free-plan project pauses during a pilot or a demo | Medium | Medium | Real daily use; the S4 restore runbook; an in-app status message |
@@ -582,8 +584,8 @@ Only `README.md`, `.gitignore` and `docs/` exist today.
 
 | Time | Screen | Action | Narration (summary) | Evidence shown |
 |---|---|---|---|---|
-| 0:00–0:20 | Phone, airplane mode | Hold the mic: "bench press, three sets of eight at eighty kilo" → card → Save → haptic and undo bar | Logged with no signal; nothing counts until Save | Airplane-mode icon; the card |
-| 0:20–0:40 | Phone | "squats five eighty" → sets and load underlined, swap offered → fix with the stepper → Save | When the parser isn't sure, it says so instead of guessing | Low-confidence underlines |
+| 0:00–0:20 | Phone, airplane mode | Choose bench press → enter 3 sets × 8 at 80 kg on the keypad → Save → haptic and undo bar ([D-004](DECISIONS.md#d-004--manual-first-logging)) | Logged with no signal; nothing counts until Save | Airplane-mode icon; keypad and undo bar |
+| 0:20–0:40 | Phone | Use the optional voice shortcut and show an out-of-range load on the confirm card → "Fix load to save" → Edit → Discard the unsaved draft ([D-004](DECISIONS.md#d-004--manual-first-logging)) | The member reviews every voice result. Out-of-range loads need a correction | Flagged load; disabled Save |
 | 0:40–0:55 | Phone | Airplane mode off → "3 queued" → "synced"; diagnostics shows an empty outbox | Offline-first sync with safe retries | Sync pill; diagnostics |
 | 0:55–1:20 | Coach desk | New sets appear live in the client timeline; the chart and its table view | The coach sees what was actually done | Timeline; accessible table |
 | 1:20–1:55 | Coach desk | Review queue: the draft badge shows the model and prompt version; E to edit, the diff, A to approve, send; a new audit row | The AI drafts, the coach decides, every step is recorded | Draft badge; diff; audit history |
@@ -671,7 +673,7 @@ The posting asks for extensive experience. SPOTTER shows work; it does not claim
 4. **Q4 — Testers.** How many people install v0.1.0, and whether 12 or more will stay 14 days for the Play milestone.
 5. **Q5 — DPDP commencement.** Which obligations apply from which date under the Rules' 18-month phase-in [`[docs]`](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2190014&reg=3&lang=2), confirmed from the gazette text. SPOTTER follows all of them from v0.1.0 either way.
 6. **Q6 — Retention.** Confirm 180 days for `ai_calls`. Groq keeps no inference inputs by default, but may log them for up to 30 days for reliability and abuse checks unless Zero Data Retention is on; data it keeps is stored in the United States [`[docs]`](https://console.groq.com/docs/your-data). Zero Data Retention on, and Groq and the United States named in the privacy notice, are now conditions for any AI flag on a real account (AP12). If Q13 is approved, read Anthropic's API retention terms too.
-7. **Q7 — Online recognition.** If S1 makes the online fallback necessary: what the platform's online recognizer sends and to whom, for the privacy notice.
+7. **Q7 — Online recognition.** Deferred to S1b ([D-004](DECISIONS.md#d-004--manual-first-logging)). Before adding either online option, record what audio leaves the phone and who receives it, for the privacy notice.
 8. **Q8 — Play health declarations.** Whether a strength-training logger must complete any health-related declaration in Play Console `[unmeasured]`.
 9. **Q9 — Coach desk host.** Which free host's terms fit a free pilot (WP13).
 10. **Q10 — Units and locale.** Default unit kg and `en-IN` recognition first; confirm in S1.

@@ -69,3 +69,25 @@ One entry per decision, newest last. Each entry gives the date, what was decided
 - The Android application ID and the iOS bundle identifier become `io.github.suryaprasanthcse.setsay`, a namespace Surya controls. It can still change until the first Play upload; after that it is permanent.
 - **SPOTTER stays as the internal codename** in these documents, in package names (`spotter_member`, `spotter-coach`) and in code identifiers, so the specifications and gate reports keep their references.
 - Nothing is registered. Registering the mark or the domains is a separate decision.
+
+---
+
+## D-004 — Manual-first logging
+
+- **Date:** 2026-12-07
+- **Decided by:** Surya Prasanth R
+- **Question:** What is the main logging path for v0.1.0 after S1? (MASTER_BLUEPRINT.md §11)
+- **Decision:** v0.1.0 logging is manual-first. The large numeric keypad is the main path. Voice stays as an optional shortcut, and its result always goes to the confirm card before saving. The card flags out-of-range loads and holds Save until the member edits the load into range. The disabled button says "Fix load to save". This is fallback (b) after the failed S1.
+
+**Evidence**
+
+- [S1](../reports/spikes/S1.md#7-results) failed its 80 % exit criterion. 41 of 59 first attempts (69.5 %) had every number correct. In quiet, 22 of 30 (73.3 %) passed. In gym noise, 19 of 29 (65.5 %) passed. On-device recognition itself worked offline on the Mi 11X.
+- In gym noise, 90 came back as 9 and 150 as 15. These wrong loads look plausible. "A hundred and twenty" came back as 1120, "a hundred and sixty" as 10060, and "a hundred" as 1100.
+- Some phrases came back empty or lost their first or last words. Exercise names were often misheard, including "squad" for squat, even when the numbers were right. Surya said "repetition of N" for RPE N. See [S1 §7.1–7.3](../reports/spikes/S1.md#71-what-the-misses-show).
+
+**What it changes**
+
+- **WP04.** The parser is off the critical path for logging. It still handles the recognizer confusions in [S1 §7.3](../reports/spikes/S1.md#73-changes-this-suggests). At the end of a set, "repetition(s) of N" must be read as RPE or the parser must ask.
+- **WP06.** Start listening on press, keep a short pre-roll, and prevent early cut-off. Count capture failures separately from misrecognitions. Check load plausibility on the confirm card against the allowed range and the member's recent loads for the lift.
+- **Online recognition.** Android's online recognizer and hosted Whisper, such as Groq's, wait for S1b. Use the same 30 phrases and score first attempts in quiet and gym noise with the same scorer. Adding a cloud speech-to-text service is a spec change. Either online option needs a privacy-notice entry for audio leaving the phone.
+- **Fallback (c).** Android ignores `contextualPhrases` in speech_to_text 7.5.0. P-07 needs custom platform code ([S1 finding F2](../reports/spikes/S1.md#3-findings-so-far-from-reading-the-plugin-source-not-from-the-phone)) `[code]`.
