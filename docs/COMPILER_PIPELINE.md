@@ -155,12 +155,18 @@ Normalisation rewrites the transcript into a lower-case token string. It keeps a
 | Heard | Read as | Context | Confidence effect |
 |---|---|---|---|
 | ate | 8 | numeric position | field → medium |
-| for, four | `for` or 4 | between two numbers; both readings go to the parser (D3) | → medium if the 4 reading wins |
+| for, four | `for` or 4 | between two numbers; both readings go to the parser (D3) | resolved by D3 (never read as 4 between two numbers) |
 | to, too, two | 2, or "to" | "to" between two counts → range refusal (D7); otherwise 2 | → medium |
 | won | 1 | numeric position | → medium |
 | sits, sex | `sets` | after a number | → medium |
 | wraps, reputations | `reps` | after a number | → medium |
 | dumble, dumbel | dumbbell | exercise phrase | exercise → medium |
+| squad | squat | before the first numeric token | resolved exercise → medium |
+| forces, force of | `4 sets`, retaining `of` if present | before the first numeric token, with a number immediately after the heard form or after `forces of` | sets → medium |
+| repetition of, repetitions of, reputation of | `rpe` | after a numeric token has appeared | effort → medium |
+| k, ks | `kg` | immediately after a numeric token | load → at most medium |
+| `/`, `*` | `x` (as for `by`) | after a number or a number marked `reps`, before a number | unlabelled sets and reps → at most medium |
+| `byN` | `x N` (as for `by N`) | N2 splits `by` from the following digits. N7 applies after a number or a number marked `reps` | normal `x` confidence |
 
 This table starts here and grows from the S1 transcripts (corpus source S-C). Each new entry is a spec change.
 
@@ -263,6 +269,7 @@ count       = NUM ;                                             (* integer flag 
 | RIR | 0–6 | refusal `out-of-range` |
 
 **Plausibility** is separate from bounds: a load more than twice, or less than half, the member's last load for the same exercise is accepted with confidence low and an "unusual" flag (§8).
+An in-bounds load whose amount in its entered or inferred unit falls in 1,100–1,199 or 10,000–10,099 gets low confidence and the "unusual" flag even without load history.
 
 ---
 
